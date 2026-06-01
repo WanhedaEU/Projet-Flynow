@@ -1,12 +1,576 @@
 import { Hono } from 'hono'
-import { renderer } from './renderer'
+import { cors } from 'hono/cors'
+import { serveStatic } from 'hono/cloudflare-workers'
+import authRoutes from './routes/auth'
+import flightRoutes from './routes/flights'
+import bookingRoutes from './routes/bookings'
 
-const app = new Hono()
+type Bindings = {
+  DB: D1Database
+}
 
-app.use(renderer)
+const app = new Hono<{ Bindings: Bindings }>()
 
-app.get('/', (c) => {
-  return c.render(<h1>Hello!</h1>)
+// CORS
+app.use('/api/*', cors({
+  origin: '*',
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+}))
+
+// Routes API
+app.route('/api/auth', authRoutes)
+app.route('/api/flights', flightRoutes)
+app.route('/api/bookings', bookingRoutes)
+
+// Fichiers statiques
+app.use('/static/*', serveStatic({ root: './' }))
+
+// Page principale (SPA)
+app.get('*', (c) => {
+  return c.html(`<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>FlyNow – Réservez vos vols en ligne</title>
+  <meta name="description" content="FlyNow : trouvez et réservez vos vols au meilleur prix. Interface simple, sécurisée et accessible. Comparez les offres et voyagez sereinement." />
+  <meta name="keywords" content="réservation vol, billet avion, comparateur vols, voyage, FlyNow" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="FlyNow" />
+  <link rel="canonical" href="/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="FlyNow – Réservez vos vols en ligne" />
+  <meta property="og:description" content="Trouvez et réservez vos vols au meilleur prix avec FlyNow." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/static/og-image.png" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+
+  <!-- RGPD : consentement cookies -->
+  <script>
+    window.__cookiesAccepted = localStorage.getItem('fn_cookies') === 'accepted';
+  </script>
+</head>
+<body>
+
+<!-- ================= BANDEAU COOKIES RGPD ================= -->
+<div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Consentement aux cookies" style="display:none;">
+  <div class="cookie-content">
+    <p><i class="fas fa-cookie-bite" aria-hidden="true"></i>
+      FlyNow utilise des cookies pour améliorer votre expérience et assurer la sécurité de votre compte.
+      <a href="#mentions-legales" id="link-mentions">En savoir plus</a>.
+    </p>
+    <div class="cookie-actions">
+      <button id="btn-accept-cookies" class="btn btn-primary btn-sm" aria-label="Accepter tous les cookies">Accepter</button>
+      <button id="btn-refuse-cookies" class="btn btn-outline btn-sm" aria-label="Refuser les cookies non essentiels">Refuser</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HEADER / NAVIGATION ================= -->
+<header class="site-header" role="banner">
+  <nav class="navbar container" role="navigation" aria-label="Navigation principale">
+    <a href="#" id="logo-link" class="logo" aria-label="FlyNow – Accueil">
+      <i class="fas fa-plane-departure" aria-hidden="true"></i>
+      <span>Fly<strong>Now</strong></span>
+    </a>
+
+    <button class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Ouvrir le menu de navigation">
+      <span class="hamburger"></span>
+      <span class="hamburger"></span>
+      <span class="hamburger"></span>
+    </button>
+
+    <ul class="nav-menu" id="nav-menu" role="menubar">
+      <li role="none"><a href="#" class="nav-link active" id="nav-home" role="menuitem">Accueil</a></li>
+      <li role="none"><a href="#search-section" class="nav-link" id="nav-search" role="menuitem">Rechercher</a></li>
+      <li role="none" id="nav-bookings-li" style="display:none;"><a href="#" class="nav-link" id="nav-bookings" role="menuitem">Mes réservations</a></li>
+      <li role="none" id="nav-profile-li" style="display:none;"><a href="#" class="nav-link" id="nav-profile" role="menuitem">Mon compte</a></li>
+      <li role="none" id="nav-auth-li">
+        <button class="btn btn-primary btn-sm" id="btn-open-login" aria-label="Se connecter ou créer un compte">
+          <i class="fas fa-user" aria-hidden="true"></i> Connexion
+        </button>
+      </li>
+      <li role="none" id="nav-logout-li" style="display:none;">
+        <button class="btn btn-outline btn-sm" id="btn-logout" aria-label="Se déconnecter">
+          <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Déconnexion
+        </button>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<main id="main-content">
+<section id="hero-section" class="hero" aria-labelledby="hero-title">
+  <div class="hero-overlay"></div>
+  <div class="hero-content container">
+    <h1 id="hero-title" class="hero-title">Votre prochain vol,<br /><span class="accent">au meilleur prix</span></h1>
+    <p class="hero-subtitle">Comparez, réservez et voyagez en toute simplicité.</p>
+    <a href="#search-section" class="btn btn-primary btn-lg hero-cta" aria-label="Rechercher un vol maintenant">
+      <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
+    </a>
+  </div>
+</section>
+
+<!-- ================= AVANTAGES ================= -->
+<section id="features-section" class="features container" aria-labelledby="features-title">
+  <h2 id="features-title" class="section-title">Pourquoi choisir FlyNow ?</h2>
+  <div class="features-grid" role="list">
+    <article class="feature-card" role="listitem">
+      <i class="fas fa-shield-alt feature-icon" aria-hidden="true"></i>
+      <h3>Paiement sécurisé</h3>
+      <p>Vos données sont protégées par un chiffrement de bout en bout et des tokens JWT.</p>
+    </article>
+    <article class="feature-card" role="listitem">
+      <i class="fas fa-tags feature-icon" aria-hidden="true"></i>
+      <h3>Meilleur prix garanti</h3>
+      <p>Nous comparons en temps réel les offres de dizaines de compagnies aériennes.</p>
+    </article>
+    <article class="feature-card" role="listitem">
+      <i class="fas fa-headset feature-icon" aria-hidden="true"></i>
+      <h3>Support 24/7</h3>
+      <p>Notre équipe est disponible à toute heure pour vous accompagner.</p>
+    </article>
+    <article class="feature-card" role="listitem">
+      <i class="fas fa-mobile-alt feature-icon" aria-hidden="true"></i>
+      <h3>100% mobile</h3>
+      <p>Application optimisée pour tous les écrans, de l'ordi au smartphone.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= FORMULAIRE DE RECHERCHE ================= -->
+<section id="search-section" class="search-section" aria-labelledby="search-title">
+  <div class="container">
+    <h2 id="search-title" class="section-title">Rechercher un vol</h2>
+    <form id="search-form" class="search-form" novalidate aria-label="Formulaire de recherche de vols">
+
+      <div class="search-tabs" role="tablist" aria-label="Type de voyage">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="oneway" id="tab-oneway">Aller simple</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="roundtrip" id="tab-roundtrip">Aller-retour</button>
+      </div>
+
+      <div class="search-fields">
+        <div class="form-group">
+          <label for="origin" class="form-label">Départ <span aria-hidden="true">*</span></label>
+          <div class="input-with-icon">
+            <i class="fas fa-plane-departure input-icon" aria-hidden="true"></i>
+            <input type="text" id="origin" name="origin" class="form-input" placeholder="Ville ou aéroport" autocomplete="off" required aria-required="true" aria-describedby="origin-hint" />
+          </div>
+          <span id="origin-hint" class="input-hint">Ex : Paris, CDG, Nice, NCE</span>
+        </div>
+
+        <button type="button" class="swap-btn" id="btn-swap" aria-label="Inverser départ et arrivée" title="Inverser">
+          <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+        </button>
+
+        <div class="form-group">
+          <label for="destination" class="form-label">Arrivée <span aria-hidden="true">*</span></label>
+          <div class="input-with-icon">
+            <i class="fas fa-plane-arrival input-icon" aria-hidden="true"></i>
+            <input type="text" id="destination" name="destination" class="form-input" placeholder="Ville ou aéroport" autocomplete="off" required aria-required="true" aria-describedby="destination-hint" />
+          </div>
+          <span id="destination-hint" class="input-hint">Ex : Londres, LHR, New York, JFK</span>
+        </div>
+
+        <div class="form-group">
+          <label for="departure-date" class="form-label">Date départ <span aria-hidden="true">*</span></label>
+          <div class="input-with-icon">
+            <i class="fas fa-calendar input-icon" aria-hidden="true"></i>
+            <input type="date" id="departure-date" name="departure_date" class="form-input" required aria-required="true" />
+          </div>
+        </div>
+
+        <div class="form-group" id="return-date-group" style="display:none;">
+          <label for="return-date" class="form-label">Date retour</label>
+          <div class="input-with-icon">
+            <i class="fas fa-calendar-check input-icon" aria-hidden="true"></i>
+            <input type="date" id="return-date" name="return_date" class="form-input" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="passengers" class="form-label">Passagers</label>
+          <div class="input-with-icon">
+            <i class="fas fa-users input-icon" aria-hidden="true"></i>
+            <select id="passengers" name="passengers" class="form-input form-select" aria-label="Nombre de passagers">
+              <option value="1">1 passager</option>
+              <option value="2">2 passagers</option>
+              <option value="3">3 passagers</option>
+              <option value="4">4 passagers</option>
+              <option value="5">5 passagers</option>
+              <option value="6">6 passagers</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cabin-class" class="form-label">Classe</label>
+          <div class="input-with-icon">
+            <i class="fas fa-star input-icon" aria-hidden="true"></i>
+            <select id="cabin-class" name="cabin_class" class="form-input form-select" aria-label="Classe de cabine">
+              <option value="economy">Économique</option>
+              <option value="business">Business</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary btn-lg" id="btn-search" aria-label="Lancer la recherche de vols">
+          <i class="fas fa-search" aria-hidden="true"></i> Rechercher
+        </button>
+      </div>
+
+      <div id="search-error" class="alert alert-error" role="alert" aria-live="assertive" style="display:none;"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ================= RÉSULTATS DE RECHERCHE ================= -->
+<section id="results-section" class="results-section" aria-labelledby="results-title" style="display:none;">
+  <div class="container">
+    <div class="results-header">
+      <h2 id="results-title" class="section-title">Résultats</h2>
+      <div class="results-filters" role="group" aria-label="Filtres des résultats">
+        <label for="filter-airline" class="sr-only">Filtrer par compagnie</label>
+        <select id="filter-airline" class="form-input form-select filter-select" aria-label="Filtrer par compagnie">
+          <option value="">Toutes les compagnies</option>
+        </select>
+        <label for="sort-by" class="sr-only">Trier les résultats</label>
+        <select id="sort-by" class="form-input form-select filter-select" aria-label="Trier les résultats">
+          <option value="price_asc">Prix croissant</option>
+          <option value="price_desc">Prix décroissant</option>
+          <option value="duration_asc">Durée croissante</option>
+          <option value="departure_asc">Départ le plus tôt</option>
+        </select>
+      </div>
+    </div>
+    <div id="search-loading" class="loading-state" aria-live="polite" style="display:none;">
+      <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+      <span>Recherche des meilleurs vols...</span>
+    </div>
+    <div id="results-list" class="results-list" role="list" aria-label="Liste des vols disponibles"></div>
+    <div id="no-results" class="empty-state" style="display:none;">
+      <i class="fas fa-plane-slash" aria-hidden="true"></i>
+      <h3>Aucun vol disponible</h3>
+      <p>Essayez d'autres dates ou destinations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE DE RÉSERVATION ================= -->
+<section id="booking-section" class="booking-section" aria-labelledby="booking-title" style="display:none;">
+  <div class="container">
+    <button class="btn btn-outline btn-sm back-btn" id="btn-back-results" aria-label="Retour aux résultats">
+      <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour aux vols
+    </button>
+
+    <h2 id="booking-title" class="section-title">Finaliser la réservation</h2>
+
+    <div class="booking-layout">
+      <!-- Récapitulatif vol -->
+      <aside class="booking-summary" aria-label="Récapitulatif du vol sélectionné">
+        <h3 class="summary-title"><i class="fas fa-plane" aria-hidden="true"></i> Votre vol</h3>
+        <div id="booking-flight-info"></div>
+        <div class="price-breakdown" id="price-breakdown"></div>
+      </aside>
+
+      <!-- Formulaire réservation -->
+      <div class="booking-form-wrapper">
+        <form id="booking-form" novalidate aria-label="Formulaire de réservation de vol">
+          <fieldset class="form-section">
+            <legend><i class="fas fa-user" aria-hidden="true"></i> Informations passager</legend>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pax-firstname" class="form-label">Prénom <span aria-hidden="true">*</span></label>
+                <input type="text" id="pax-firstname" name="first_name" class="form-input" required aria-required="true" autocomplete="given-name" />
+                <span class="field-error" id="err-firstname" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label for="pax-lastname" class="form-label">Nom <span aria-hidden="true">*</span></label>
+                <input type="text" id="pax-lastname" name="last_name" class="form-input" required aria-required="true" autocomplete="family-name" />
+                <span class="field-error" id="err-lastname" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="pax-email" class="form-label">Email <span aria-hidden="true">*</span></label>
+              <input type="email" id="pax-email" name="email" class="form-input" required aria-required="true" autocomplete="email" />
+              <span class="field-error" id="err-email" role="alert"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pax-passport" class="form-label">Numéro de passeport</label>
+                <input type="text" id="pax-passport" name="passport" class="form-input" autocomplete="off" placeholder="Ex : FR1234567" />
+              </div>
+              <div class="form-group">
+                <label for="pax-nationality" class="form-label">Nationalité</label>
+                <input type="text" id="pax-nationality" name="nationality" class="form-input" autocomplete="country-name" placeholder="Ex : Française" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend><i class="fas fa-chair" aria-hidden="true"></i> Options de vol</legend>
+            <div class="form-group">
+              <label for="booking-cabin" class="form-label">Classe de cabine</label>
+              <select id="booking-cabin" name="cabin_class" class="form-input form-select">
+                <option value="economy">Économique</option>
+                <option value="business">Business</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="booking-seats" class="form-label">Nombre de sièges</label>
+              <select id="booking-seats" name="seats_count" class="form-input form-select" aria-describedby="seats-hint">
+                <option value="1">1 siège</option>
+                <option value="2">2 sièges</option>
+                <option value="3">3 sièges</option>
+                <option value="4">4 sièges</option>
+              </select>
+              <span id="seats-hint" class="input-hint">Le prix sera ajusté automatiquement.</span>
+            </div>
+          </fieldset>
+
+          <!-- RGPD -->
+          <div class="form-group consent-group">
+            <input type="checkbox" id="booking-consent" name="consent" required aria-required="true" />
+            <label for="booking-consent" class="form-label-inline">
+              J'accepte que mes données soient traitées conformément à la
+              <a href="#mentions-legales" class="link">politique de confidentialité</a> de FlyNow. <span aria-hidden="true">*</span>
+            </label>
+            <span class="field-error" id="err-consent" role="alert"></span>
+          </div>
+
+          <div id="booking-error" class="alert alert-error" role="alert" aria-live="assertive" style="display:none;"></div>
+          <div id="booking-success" class="alert alert-success" role="alert" aria-live="assertive" style="display:none;"></div>
+
+          <div class="booking-actions">
+            <button type="submit" class="btn btn-primary btn-lg btn-full" id="btn-confirm-booking" aria-label="Confirmer et payer la réservation">
+              <i class="fas fa-lock" aria-hidden="true"></i> Confirmer la réservation
+            </button>
+            <p class="security-note"><i class="fas fa-shield-alt" aria-hidden="true"></i> Paiement sécurisé SSL · Données chiffrées</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MES RÉSERVATIONS ================= -->
+<section id="my-bookings-section" class="my-bookings-section" aria-labelledby="bookings-title" style="display:none;">
+  <div class="container">
+    <h2 id="bookings-title" class="section-title">
+      <i class="fas fa-ticket-alt" aria-hidden="true"></i> Mes réservations
+    </h2>
+    <div id="bookings-loading" class="loading-state" aria-live="polite" style="display:none;">
+      <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+      <span>Chargement de vos réservations...</span>
+    </div>
+    <div id="bookings-list" class="bookings-list" role="list"></div>
+    <div id="no-bookings" class="empty-state" style="display:none;">
+      <i class="fas fa-inbox" aria-hidden="true"></i>
+      <h3>Aucune réservation</h3>
+      <p>Vous n'avez pas encore réservé de vol avec FlyNow.</p>
+      <button class="btn btn-primary" id="btn-go-search">Rechercher un vol</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MON COMPTE ================= -->
+<section id="profile-section" class="profile-section" aria-labelledby="profile-title" style="display:none;">
+  <div class="container">
+    <h2 id="profile-title" class="section-title">
+      <i class="fas fa-user-circle" aria-hidden="true"></i> Mon compte
+    </h2>
+    <div class="profile-layout">
+      <div class="profile-card">
+        <div class="profile-avatar" aria-hidden="true"><i class="fas fa-user-circle"></i></div>
+        <div id="profile-info" class="profile-info"></div>
+        <div class="profile-actions">
+          <button class="btn btn-outline btn-sm" id="btn-delete-account" aria-label="Supprimer définitivement mon compte (action irréversible)">
+            <i class="fas fa-trash-alt" aria-hidden="true"></i> Supprimer mon compte
+          </button>
+        </div>
+      </div>
+      <div class="profile-stats" id="profile-stats">
+        <article class="stat-card">
+          <span class="stat-value" id="stat-flights">-</span>
+          <span class="stat-label">Vols réservés</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value" id="stat-amount">-</span>
+          <span class="stat-label">Total dépensé</span>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODALE CONNEXION / INSCRIPTION ================= -->
+<div id="auth-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display:none;">
+  <div class="modal-overlay" id="modal-overlay"></div>
+  <div class="modal-box">
+    <button class="modal-close" id="btn-close-modal" aria-label="Fermer la fenêtre de connexion">
+      <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+
+    <div class="modal-tabs" role="tablist" aria-label="Connexion ou création de compte">
+      <button type="button" class="modal-tab active" role="tab" aria-selected="true" id="tab-login" data-target="login-form">Se connecter</button>
+      <button type="button" class="modal-tab" role="tab" aria-selected="false" id="tab-register" data-target="register-form">Créer un compte</button>
+    </div>
+
+    <!-- Formulaire Connexion -->
+    <form id="login-form" novalidate aria-label="Formulaire de connexion">
+      <h2 id="modal-title" class="modal-title">Connexion</h2>
+
+      <div class="form-group">
+        <label for="login-email" class="form-label">Adresse email <span aria-hidden="true">*</span></label>
+        <div class="input-with-icon">
+          <i class="fas fa-envelope input-icon" aria-hidden="true"></i>
+          <input type="email" id="login-email" name="email" class="form-input" required aria-required="true" autocomplete="email" placeholder="votre@email.fr" />
+        </div>
+        <span class="field-error" id="err-login-email" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="login-password" class="form-label">Mot de passe <span aria-hidden="true">*</span></label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+          <input type="password" id="login-password" name="password" class="form-input" required aria-required="true" autocomplete="current-password" placeholder="••••••••" />
+          <button type="button" class="toggle-pw" aria-label="Afficher ou masquer le mot de passe" data-target="login-password">
+            <i class="fas fa-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <span class="field-error" id="err-login-password" role="alert"></span>
+      </div>
+
+      <div id="login-alert" class="alert" role="alert" aria-live="assertive" style="display:none;"></div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="btn-login" aria-label="Se connecter à mon compte FlyNow">
+        <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Se connecter
+      </button>
+
+      <p class="demo-hint"><strong>Compte démo :</strong> demo@flynow.fr / Demo1234!</p>
+    </form>
+
+    <!-- Formulaire Inscription -->
+    <form id="register-form" novalidate aria-label="Formulaire de création de compte" style="display:none;">
+      <h2 class="modal-title">Créer un compte</h2>
+
+      <div class="form-group">
+        <label for="reg-name" class="form-label">Prénom et nom <span aria-hidden="true">*</span></label>
+        <div class="input-with-icon">
+          <i class="fas fa-user input-icon" aria-hidden="true"></i>
+          <input type="text" id="reg-name" name="name" class="form-input" required aria-required="true" autocomplete="name" placeholder="Marie Dupont" />
+        </div>
+        <span class="field-error" id="err-reg-name" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="reg-email" class="form-label">Adresse email <span aria-hidden="true">*</span></label>
+        <div class="input-with-icon">
+          <i class="fas fa-envelope input-icon" aria-hidden="true"></i>
+          <input type="email" id="reg-email" name="email" class="form-input" required aria-required="true" autocomplete="email" placeholder="votre@email.fr" />
+        </div>
+        <span class="field-error" id="err-reg-email" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="reg-password" class="form-label">Mot de passe <span aria-hidden="true">*</span></label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+          <input type="password" id="reg-password" name="password" class="form-input" required aria-required="true" autocomplete="new-password" placeholder="8 car. min, 1 majuscule, 1 chiffre" aria-describedby="pw-rules" />
+          <button type="button" class="toggle-pw" aria-label="Afficher ou masquer le mot de passe" data-target="reg-password">
+            <i class="fas fa-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <span id="pw-rules" class="input-hint">8 caractères minimum, 1 majuscule, 1 chiffre.</span>
+        <div id="pw-strength" class="pw-strength" aria-live="polite"></div>
+        <span class="field-error" id="err-reg-password" role="alert"></span>
+      </div>
+
+      <div class="form-group consent-group">
+        <input type="checkbox" id="reg-consent" name="gdpr_consent" required aria-required="true" />
+        <label for="reg-consent" class="form-label-inline">
+          J'accepte la <a href="#mentions-legales" class="link">politique de confidentialité</a> et les <a href="#cgu" class="link">CGU</a>. <span aria-hidden="true">*</span>
+        </label>
+        <span class="field-error" id="err-reg-consent" role="alert"></span>
+      </div>
+
+      <div id="register-alert" class="alert" role="alert" aria-live="assertive" style="display:none;"></div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="btn-register" aria-label="Créer mon compte FlyNow">
+        <i class="fas fa-user-plus" aria-hidden="true"></i> Créer mon compte
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL CONFIRMATION SUPPRESSION ================= -->
+<div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" style="display:none;">
+  <div class="modal-overlay" id="confirm-overlay"></div>
+  <div class="modal-box modal-sm">
+    <h2 id="confirm-modal-title" class="modal-title">Confirmer l'action</h2>
+    <p id="confirm-message" class="confirm-message"></p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="btn-confirm-cancel">Annuler</button>
+      <button class="btn btn-danger" id="btn-confirm-ok">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOAST NOTIFICATIONS ================= -->
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true" role="status"></div>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo" aria-label="FlyNow - Accueil">
+        <i class="fas fa-plane-departure" aria-hidden="true"></i>
+        <span>Fly<strong>Now</strong></span>
+      </a>
+      <p>La plateforme de réservation de vols simple, rapide et sécurisée.</p>
+    </div>
+    <nav aria-label="Liens légaux">
+      <ul class="footer-links">
+        <li><a href="#mentions-legales" id="link-mentions-footer">Mentions légales</a></li>
+        <li><a href="#cgu" id="link-cgu">CGU</a></li>
+        <li><a href="#confidentialite" id="link-rgpd">Confidentialité (RGPD)</a></li>
+        <li><a href="#accessibilite" id="link-a11y">Accessibilité</a></li>
+      </ul>
+    </nav>
+    <div class="footer-social">
+      <a href="https://twitter.com" aria-label="FlyNow sur Twitter" rel="noopener noreferrer" target="_blank"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+      <a href="https://facebook.com" aria-label="FlyNow sur Facebook" rel="noopener noreferrer" target="_blank"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+      <a href="https://instagram.com" aria-label="FlyNow sur Instagram" rel="noopener noreferrer" target="_blank"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+      <a href="https://linkedin.com" aria-label="FlyNow sur LinkedIn" rel="noopener noreferrer" target="_blank"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; <span id="year"></span> FlyNow. Tous droits réservés. | Projet pédagogique.</p>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="/static/app.js"></script>
+</body>
+</html>`)
 })
 
 export default app
