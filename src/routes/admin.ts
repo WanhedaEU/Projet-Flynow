@@ -108,6 +108,8 @@ admin.post('/api/query', async (c) => {
 // PAGE HTML de l'interface admin
 // ============================================================
 admin.get('/', async (c) => {
+  // BASE sera résolu côté client via window.location.origin
+  const BASE = '__ORIGIN__'
   return c.html(`<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -479,6 +481,9 @@ admin.get('/', async (c) => {
 </div>
 
 <script>
+// URL de base résolue côté client (fonctionne derrière n'importe quel proxy)
+const BASE_URL = window.location.origin;
+
 // ============================================================
 // ÉTAT
 // ============================================================
@@ -500,15 +505,25 @@ let state = {
 // INIT
 // ============================================================
 async function init() {
-  await loadTables();
-  await showDashboard();
+  try {
+    await loadTables();
+    await showDashboard();
+  } catch(e) {
+    document.getElementById('content-area').innerHTML = \`
+      <div style="padding:2rem;color:#dc2626;background:#fef2f2;border-radius:10px;margin:1rem">
+        <strong>❌ Erreur de chargement</strong><br/>
+        <code style="font-size:.85rem">\${e.message}</code><br/>
+        <small>BASE_URL : \${BASE_URL}</small>
+      </div>\`;
+  }
 }
 
 // ============================================================
 // TABLES SIDEBAR
 // ============================================================
 async function loadTables() {
-  const res = await fetch('/admin/api/tables');
+  const res = await fetch(BASE_URL + '/admin/api/tables');
+  if (!res.ok) throw new Error(\`HTTP \${res.status} sur /admin/api/tables\`);
   const data = await res.json();
   state.tables = data.tables || [];
 
@@ -525,7 +540,7 @@ async function loadTables() {
 
   // Compter les lignes en fond
   state.tables.forEach(async t => {
-    const r = await fetch(\`/admin/api/table/\${t.name}?limit=1\`);
+    const r = await fetch(BASE_URL + \`/admin/api/table/\${t.name}?limit=1\`);
     const d = await r.json();
     const el = document.getElementById(\`count-\${t.name}\`);
     if (el) el.textContent = d.total ?? '?';
@@ -547,7 +562,7 @@ async function showDashboard() {
   setActiveSidebarBtn('btn-dashboard');
   document.getElementById('content-area').innerHTML = '<div class="loading"><i class="fas fa-spinner spin"></i> Chargement des statistiques…</div>';
 
-  const res = await fetch('/admin/api/stats');
+  const res = await fetch(BASE_URL + '/admin/api/stats');
   state.statsData = await res.json();
   const s = state.statsData;
 
@@ -645,7 +660,7 @@ async function fetchAndRenderTable() {
   const area = document.getElementById('content-area');
   area.innerHTML = '<div class="loading"><i class="fas fa-spinner spin"></i> Chargement…</div>';
 
-  const res = await fetch(\`/admin/api/table/\${state.currentTable}?page=\${state.page}&limit=\${state.limit}\`);
+  const res = await fetch(BASE_URL + \`/admin/api/table/\${state.currentTable}?page=\${state.page}&limit=\${state.limit}\`);
   state.tableData = await res.json();
   renderTableView();
 }
@@ -786,7 +801,7 @@ async function showSchemaView() {
   document.getElementById('content-area').innerHTML = '<div class="loading"><i class="fas fa-spinner spin"></i> Chargement du schéma…</div>';
 
   const schemas = await Promise.all(state.tables.map(async t => {
-    const r = await fetch(\`/admin/api/table/\${t.name}?limit=0\`);
+    const r = await fetch(BASE_URL + \`/admin/api/table/\${t.name}?limit=0\`);
     return await r.json();
   }));
 
@@ -823,7 +838,7 @@ const QUICK_QUERIES = [
   { label: 'Vols disponibles', sql: "SELECT id, flight_number, origin_code, destination_code, departure_at, price_economy, seats_economy_remaining FROM flights WHERE status = 'scheduled' ORDER BY departure_at" },
   { label: 'Toutes les réservations', sql: 'SELECT b.reference, b.status, b.total_price, f.flight_number, f.origin_code, f.destination_code, u.email FROM bookings b JOIN flights f ON b.flight_id = f.id JOIN users u ON b.user_id = u.id ORDER BY b.created_at DESC' },
   { label: 'Réservations confirmées', sql: "SELECT * FROM bookings WHERE status = 'confirmed' ORDER BY created_at DESC" },
-  { label: 'Chiffre d\'affaires', sql: "SELECT SUM(total_price) as CA_total, COUNT(*) as nb FROM bookings WHERE status='confirmed'" },
+  { label: "Chiffre d\u2019affaires", sql: "SELECT SUM(total_price) as CA_total, COUNT(*) as nb FROM bookings WHERE status='confirmed'" },
   { label: 'Vols par compagnie', sql: 'SELECT airline, COUNT(*) as nb_vols, MIN(price_economy) as prix_min FROM flights GROUP BY airline ORDER BY nb_vols DESC' },
 ];
 
@@ -833,9 +848,7 @@ function showQueryView() {
   setActiveSidebarBtn(null);
   document.getElementById('content-area').innerHTML = \`
     <div class="section-title" style="margin-bottom:1rem"><i class="fas fa-terminal"></i> Console SQL</div>
-    <div class="quick-queries">
-      \${QUICK_QUERIES.map(q => \`<button class="quick-btn" onclick="setQuery(\\\`\${q.sql}\\\`)">\${q.label}</button>\`).join('')}
-    </div>
+    <div class="quick-queries" id="quick-queries-container"></div>
     <div class="query-area">
       <div class="query-header">
         <span>SQL</span>
@@ -850,6 +863,16 @@ function showQueryView() {
     </div>
     <div id="query-result"></div>
   \`;
+
+  // Injecter les boutons quick queries via JS (évite les problèmes d'échappement)
+  const container = document.getElementById('quick-queries-container');
+  QUICK_QUERIES.forEach(q => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-btn';
+    btn.textContent = q.label;
+    btn.addEventListener('click', () => setQuery(q.sql));
+    container.appendChild(btn);
+  });
 
   // Raccourci Ctrl+Enter
   document.getElementById('sql-input').addEventListener('keydown', e => {
@@ -878,7 +901,7 @@ async function runQuery() {
   document.getElementById('query-result').innerHTML = '<div class="loading"><i class="fas fa-spinner spin"></i></div>';
 
   const t0 = performance.now();
-  const res = await fetch('/admin/api/query', {
+  const res = await fetch(BASE_URL + '/admin/api/query', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ sql })
@@ -940,7 +963,7 @@ function switchTab(tab) {
 async function renderSingleSchema() {
   const area = document.getElementById('content-area');
   area.innerHTML = '<div class="loading"><i class="fas fa-spinner spin"></i></div>';
-  const res = await fetch(\`/admin/api/table/\${state.currentTable}?limit=0\`);
+  const res = await fetch(BASE_URL + \`/admin/api/table/\${state.currentTable}?limit=0\`);
   const d = await res.json();
 
   area.innerHTML = \`
