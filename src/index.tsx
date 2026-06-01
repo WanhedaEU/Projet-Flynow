@@ -4,6 +4,7 @@ import { serveStatic } from 'hono/cloudflare-workers'
 import authRoutes from './routes/auth'
 import flightRoutes from './routes/flights'
 import bookingRoutes from './routes/bookings'
+import adminRoutes from './routes/admin'
 
 type Bindings = {
   DB: D1Database
@@ -23,11 +24,17 @@ app.route('/api/auth', authRoutes)
 app.route('/api/flights', flightRoutes)
 app.route('/api/bookings', bookingRoutes)
 
+// Interface admin BDD (doit être AVANT le catch-all SPA)
+app.route('/admin', adminRoutes)
+// Alias /admin/ → /admin (trailing slash)
+app.get('/admin/', (c) => c.redirect('/admin', 301))
+
 // Fichiers statiques
 app.use('/static/*', serveStatic({ root: './' }))
 
-// Page principale (SPA)
+// Page principale (SPA) – catch-all en dernier
 app.get('*', (c) => {
+
   return c.html(`<!DOCTYPE html>
 <html lang="fr">
 <head>
