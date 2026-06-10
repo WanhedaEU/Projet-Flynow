@@ -156,6 +156,20 @@ app.get('*', (c) => {
   </div>
 </section>
 
+<!-- ================= DESTINATIONS POPULAIRES ================= -->
+<section id="destinations-section" class="destinations-section" aria-labelledby="dest-title">
+  <div class="container">
+    <h2 id="dest-title" class="section-title">Destinations populaires</h2>
+    <p class="section-subtitle">Inspirez-vous — cliquez pour lancer la recherche directement</p>
+    <div id="destinations-grid" class="destinations-grid" role="list" aria-label="Destinations populaires">
+      <!-- Rempli dynamiquement par app.js via GET /api/flights/destinations/popular -->
+      <div class="destinations-loading" aria-live="polite">
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= FORMULAIRE DE RECHERCHE ================= -->
 <section id="search-section" class="search-section" aria-labelledby="search-title">
   <div class="container">
@@ -423,6 +437,109 @@ app.get('*', (c) => {
         </article>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ================= CONFIRMATION DE RÉSERVATION ================= -->
+<section id="confirmation-section" class="confirmation-section" aria-labelledby="confirm-title" style="display:none;">
+  <div class="container">
+    <div class="confirmation-wrapper">
+      <div class="confirmation-icon" aria-hidden="true">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h2 id="confirm-title" class="confirmation-title">Réservation confirmée !</h2>
+      <p class="confirmation-subtitle">Votre billet a été émis avec succès. Conservez votre référence.</p>
+
+      <!-- Billet stylisé -->
+      <div class="ticket" id="ticket-card" role="region" aria-label="Billet de vol">
+        <div class="ticket-header">
+          <span class="ticket-logo"><i class="fas fa-plane-departure" aria-hidden="true"></i> FlyNow</span>
+          <span class="ticket-ref" id="ticket-ref">–</span>
+        </div>
+        <div class="ticket-route">
+          <div class="ticket-point">
+            <div class="ticket-code" id="ticket-origin-code">–</div>
+            <div class="ticket-city" id="ticket-origin-city">–</div>
+            <div class="ticket-time" id="ticket-dep-time">–</div>
+          </div>
+          <div class="ticket-middle">
+            <div class="ticket-plane-line">
+              <i class="fas fa-plane" aria-hidden="true"></i>
+            </div>
+            <div class="ticket-duration" id="ticket-duration">–</div>
+          </div>
+          <div class="ticket-point">
+            <div class="ticket-code" id="ticket-dest-code">–</div>
+            <div class="ticket-city" id="ticket-dest-city">–</div>
+            <div class="ticket-time" id="ticket-arr-time">–</div>
+          </div>
+        </div>
+        <div class="ticket-tear" aria-hidden="true"></div>
+        <div class="ticket-footer">
+          <div class="ticket-detail">
+            <span class="ticket-label">Passager</span>
+            <span class="ticket-value" id="ticket-passenger">–</span>
+          </div>
+          <div class="ticket-detail">
+            <span class="ticket-label">Date</span>
+            <span class="ticket-value" id="ticket-date">–</span>
+          </div>
+          <div class="ticket-detail">
+            <span class="ticket-label">Classe</span>
+            <span class="ticket-value" id="ticket-cabin">–</span>
+          </div>
+          <div class="ticket-detail">
+            <span class="ticket-label">Sièges</span>
+            <span class="ticket-value" id="ticket-seats">–</span>
+          </div>
+          <div class="ticket-detail">
+            <span class="ticket-label">Compagnie</span>
+            <span class="ticket-value" id="ticket-airline">–</span>
+          </div>
+          <div class="ticket-detail">
+            <span class="ticket-label">Vol</span>
+            <span class="ticket-value" id="ticket-flight-number">–</span>
+          </div>
+          <div class="ticket-detail ticket-total">
+            <span class="ticket-label">Total payé</span>
+            <span class="ticket-value" id="ticket-total">–</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirmation-actions">
+        <button class="btn btn-outline" id="btn-print-ticket" aria-label="Imprimer le billet">
+          <i class="fas fa-print" aria-hidden="true"></i> Imprimer
+        </button>
+        <button class="btn btn-primary" id="btn-go-bookings" aria-label="Voir toutes mes réservations">
+          <i class="fas fa-ticket-alt" aria-hidden="true"></i> Mes réservations
+        </button>
+        <button class="btn btn-outline" id="btn-new-search" aria-label="Effectuer une nouvelle recherche">
+          <i class="fas fa-search" aria-hidden="true"></i> Nouvelle recherche
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DÉTAIL RÉSERVATION (depuis Mes réservations) ================= -->
+<section id="booking-detail-section" class="booking-detail-section" aria-labelledby="detail-title" style="display:none;">
+  <div class="container">
+    <button class="btn btn-outline btn-sm back-btn" id="btn-back-bookings" aria-label="Retour à mes réservations">
+      <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour
+    </button>
+    <h2 id="detail-title" class="section-title">Détail de la réservation</h2>
+    <div id="booking-detail-content"></div>
+  </div>
+</section>
+
+<!-- ================= PAGES LÉGALES (Mentions / CGU / RGPD / Accessibilité) ================= -->
+<section id="legal-section" class="legal-section" aria-labelledby="legal-title" style="display:none;">
+  <div class="container">
+    <button class="btn btn-outline btn-sm back-btn" id="btn-back-legal" aria-label="Retour à l'accueil">
+      <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour
+    </button>
+    <div id="legal-content" class="legal-content"></div>
   </div>
 </section>
 

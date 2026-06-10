@@ -91,7 +91,7 @@ function showErrors(fields = {}) {
 // ============================================================
 // NAVIGATION (SPA)
 // ============================================================
-const SECTIONS = ['hero-section', 'features-section', 'search-section', 'results-section', 'booking-section', 'my-bookings-section', 'profile-section'];
+const SECTIONS = ['hero-section', 'features-section', 'destinations-section', 'search-section', 'results-section', 'booking-section', 'confirmation-section', 'booking-detail-section', 'my-bookings-section', 'profile-section', 'legal-section'];
 
 function showSection(...ids) {
   SECTIONS.forEach(id => {
@@ -101,7 +101,7 @@ function showSection(...ids) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function showHome() {
-  showSection('hero-section', 'features-section', 'search-section');
+  showSection('hero-section', 'features-section', 'destinations-section', 'search-section');
 }
 
 // ============================================================
@@ -539,17 +539,9 @@ $('#booking-form').addEventListener('submit', async (e) => {
   btn.innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i> Confirmer la réservation';
 
   if (ok && data.booking) {
-    const b = data.booking;
-    $('#booking-success').innerHTML = `
-      <strong><i class="fas fa-check-circle"></i> Réservation confirmée !</strong><br/>
-      Référence : <strong>${b.reference}</strong><br/>
-      Vol ${b.flight_number} · ${b.origin_code} → ${b.destination_code}<br/>
-      Le ${formatDateTime(b.departure_at)}<br/>
-      Total : <strong>${formatPrice(b.total_price)}</strong>
-    `;
-    $('#booking-success').style.display = '';
-    showToast(`Réservation ${b.reference} confirmée !`, 'success');
+    showToast(`Réservation ${data.booking.reference} confirmée !`, 'success');
     $('#booking-form').reset();
+    showConfirmation(data.booking);
   } else {
     const err = data.error || 'Une erreur est survenue.';
     $('#booking-error').textContent = err;
@@ -582,7 +574,11 @@ function renderBookings(bookings) {
   $('#bookings-list').innerHTML = bookings.map(b => `
     <article class="booking-card ${b.status === 'cancelled' ? 'cancelled' : ''}" role="listitem" aria-label="Réservation ${b.reference}">
       <div>
-        <div class="booking-ref">REF : ${b.reference}</div>
+        <div class="booking-ref">
+          <button class="btn-ref-link" onclick="showBookingDetail('${b.reference}')" aria-label="Voir le détail de la réservation ${b.reference}">
+            <i class="fas fa-ticket-alt" aria-hidden="true"></i> REF : ${b.reference}
+          </button>
+        </div>
         <div class="booking-route">${b.origin_code} <i class="fas fa-arrow-right" aria-hidden="true"></i> ${b.destination_code}</div>
         <div class="booking-detail"><i class="fas fa-plane" aria-hidden="true"></i>Vol ${b.flight_number} · ${b.airline}</div>
         <div class="booking-detail"><i class="fas fa-calendar" aria-hidden="true"></i>${formatDateTime(b.departure_at)}</div>
@@ -596,6 +592,9 @@ function renderBookings(bookings) {
           <i class="fas fa-${b.status === 'confirmed' ? 'check-circle' : 'times-circle'}" aria-hidden="true"></i>
           ${b.status === 'confirmed' ? 'Confirmé' : 'Annulé'}
         </span>
+        <button class="btn btn-outline btn-sm" onclick="showBookingDetail('${b.reference}')" aria-label="Voir le détail de la réservation ${b.reference}">
+          <i class="fas fa-eye" aria-hidden="true"></i> Voir
+        </button>
         ${b.status === 'confirmed' ? `
           <button class="btn btn-outline btn-sm" onclick="cancelBooking('${b.reference}')" aria-label="Annuler la réservation ${b.reference}">
             <i class="fas fa-times" aria-hidden="true"></i> Annuler
@@ -637,6 +636,335 @@ async function loadProfile() {
   `;
   $('#stat-flights').textContent = s?.count ?? 0;
   $('#stat-amount').textContent = formatPrice(s?.total ?? 0);
+}
+
+// ============================================================
+// DESTINATIONS POPULAIRES
+// ============================================================
+async function loadDestinations() {
+  const grid = $('#destinations-grid');
+  if (!grid) return;
+  try {
+    const { ok, data } = await api('GET', '/api/flights/destinations/popular');
+    if (!ok || !data.destinations?.length) { grid.innerHTML = ''; return; }
+    grid.innerHTML = data.destinations.map(d => `
+      <button class="destination-card" role="listitem"
+        aria-label="Rechercher des vols vers ${d.city}, ${d.country}"
+        onclick="quickSearch('${d.code}', '${d.city}')">
+        <span class="dest-emoji" aria-hidden="true">${d.emoji}</span>
+        <span class="dest-city">${d.city}</span>
+        <span class="dest-country">${d.country}</span>
+        <span class="dest-code">${d.code}</span>
+      </button>
+    `).join('');
+  } catch { grid.innerHTML = ''; }
+}
+
+window.quickSearch = function(code, city) {
+  // Pré-remplit le formulaire de recherche et scroll dessus
+  $('#destination').value = city;
+  $('#origin').value = '';
+  showSection('hero-section', 'features-section', 'destinations-section', 'search-section');
+  setTimeout(() => {
+    const searchSection = document.getElementById('search-section');
+    if (searchSection) searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#destination').focus();
+  }, 100);
+};
+
+// ============================================================
+// CONFIRMATION DE RÉSERVATION (page billet)
+// ============================================================
+function showConfirmation(booking) {
+  // Remplir le billet
+  $('#ticket-ref').textContent        = booking.reference;
+  $('#ticket-origin-code').textContent  = booking.origin_code;
+  $('#ticket-origin-city').textContent  = booking.origin;
+  $('#ticket-dep-time').textContent   = formatTime(booking.departure_at);
+  $('#ticket-dest-code').textContent    = booking.destination_code;
+  $('#ticket-dest-city').textContent    = booking.destination;
+  $('#ticket-arr-time').textContent   = formatTime(booking.arrival_at);
+  $('#ticket-duration').textContent   = formatDuration(booking.duration_min);
+  $('#ticket-passenger').textContent  = `${booking.passenger_first_name} ${booking.passenger_last_name}`;
+  $('#ticket-date').textContent       = formatDate(booking.departure_at);
+  $('#ticket-cabin').textContent      = booking.cabin_class === 'business' ? 'Business' : 'Économique';
+  $('#ticket-seats').textContent      = `${booking.seats_count} siège(s)`;
+  $('#ticket-airline').textContent    = booking.airline;
+  $('#ticket-flight-number').textContent = booking.flight_number;
+  $('#ticket-total').textContent      = formatPrice(booking.total_price);
+  showSection('confirmation-section');
+}
+
+// ============================================================
+// DÉTAIL D'UNE RÉSERVATION (depuis la liste)
+// ============================================================
+window.showBookingDetail = async function(reference) {
+  showSection('booking-detail-section');
+  const content = $('#booking-detail-content');
+  content.innerHTML = '<div class="loading-state"><i class="fas fa-spinner fa-spin"></i><span>Chargement…</span></div>';
+
+  const { ok, data } = await api('GET', `/api/bookings/${reference}`, null, true);
+  if (!ok || !data.booking) {
+    content.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><h3>Réservation introuvable</h3></div>';
+    return;
+  }
+  const b = data.booking;
+  const statusClass = b.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled';
+  const statusLabel = b.status === 'confirmed' ? 'Confirmée' : 'Annulée';
+
+  content.innerHTML = `
+    <div class="ticket ticket-detail-view" role="region" aria-label="Billet de vol ${b.reference}">
+      <div class="ticket-header">
+        <span class="ticket-logo"><i class="fas fa-plane-departure" aria-hidden="true"></i> FlyNow</span>
+        <span class="ticket-ref">${b.reference}</span>
+      </div>
+      <div class="ticket-route">
+        <div class="ticket-point">
+          <div class="ticket-code">${b.origin_code}</div>
+          <div class="ticket-city">${b.origin}</div>
+          <div class="ticket-time">${formatTime(b.departure_at)}</div>
+        </div>
+        <div class="ticket-middle">
+          <div class="ticket-plane-line"><i class="fas fa-plane" aria-hidden="true"></i></div>
+          <div class="ticket-duration">${formatDuration(b.duration_min)}</div>
+        </div>
+        <div class="ticket-point">
+          <div class="ticket-code">${b.destination_code}</div>
+          <div class="ticket-city">${b.destination}</div>
+          <div class="ticket-time">${formatTime(b.arrival_at)}</div>
+        </div>
+      </div>
+      <div class="ticket-tear" aria-hidden="true"></div>
+      <div class="ticket-footer">
+        <div class="ticket-detail">
+          <span class="ticket-label">Passager</span>
+          <span class="ticket-value">${b.passenger_first_name} ${b.passenger_last_name}</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">Email</span>
+          <span class="ticket-value">${b.passenger_email}</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">Date de départ</span>
+          <span class="ticket-value">${formatDateTime(b.departure_at)}</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">Date d'arrivée</span>
+          <span class="ticket-value">${formatDateTime(b.arrival_at)}</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">Classe</span>
+          <span class="ticket-value">${b.cabin_class === 'business' ? 'Business' : 'Économique'}</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">Sièges</span>
+          <span class="ticket-value">${b.seats_count} siège(s)</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">Compagnie</span>
+          <span class="ticket-value">${b.airline} · ${b.aircraft}</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">N° de vol</span>
+          <span class="ticket-value">${b.flight_number}</span>
+        </div>
+        ${b.passenger_passport ? `<div class="ticket-detail"><span class="ticket-label">Passeport</span><span class="ticket-value">${b.passenger_passport}</span></div>` : ''}
+        ${b.passenger_nationality ? `<div class="ticket-detail"><span class="ticket-label">Nationalité</span><span class="ticket-value">${b.passenger_nationality}</span></div>` : ''}
+        <div class="ticket-detail">
+          <span class="ticket-label">Réservé le</span>
+          <span class="ticket-value">${formatDate2(b.created_at)}</span>
+        </div>
+        <div class="ticket-detail ticket-total">
+          <span class="ticket-label">Total payé</span>
+          <span class="ticket-value">${formatPrice(b.total_price)}</span>
+        </div>
+        <div class="ticket-detail">
+          <span class="ticket-label">Statut</span>
+          <span class="booking-status ${statusClass}">${statusLabel}</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-outline" onclick="window.print()" aria-label="Imprimer le billet">
+        <i class="fas fa-print" aria-hidden="true"></i> Imprimer
+      </button>
+      ${b.status === 'confirmed' ? `
+      <button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.reference}')" aria-label="Annuler cette réservation">
+        <i class="fas fa-times" aria-hidden="true"></i> Annuler la réservation
+      </button>` : ''}
+    </div>
+  `;
+};
+
+// ============================================================
+// PAGES LÉGALES
+// ============================================================
+const LEGAL_PAGES = {
+  'mentions-legales': {
+    title: 'Mentions légales',
+    icon: 'fa-balance-scale',
+    content: `
+      <h2>Mentions légales</h2>
+      <h3>Éditeur du site</h3>
+      <p><strong>FlyNow</strong> — Projet pédagogique de fin d'études.<br>
+      Adresse : 12 rue de l'Innovation, 75001 Paris, France.<br>
+      Email : <a href="mailto:contact@flynow.fr">contact@flynow.fr</a></p>
+
+      <h3>Hébergement</h3>
+      <p>Le site est hébergé sur <strong>Cloudflare Pages</strong> (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA).</p>
+
+      <h3>Propriété intellectuelle</h3>
+      <p>L'ensemble des contenus présents sur ce site (textes, visuels, logo, code source) sont la propriété exclusive de FlyNow ou de ses auteurs. Toute reproduction sans autorisation est interdite.</p>
+
+      <h3>Limitation de responsabilité</h3>
+      <p>FlyNow est un projet pédagogique. Les vols et prix affichés sont fictifs et ne constituent pas des offres commerciales réelles. FlyNow ne saurait être tenu responsable de toute décision prise sur la base des informations présentées.</p>
+
+      <h3>Droit applicable</h3>
+      <p>Le présent site est soumis au droit français. Tout litige relatif à son utilisation sera soumis aux juridictions compétentes de Paris.</p>
+    `
+  },
+  'cgu': {
+    title: "Conditions Générales d'Utilisation",
+    icon: 'fa-file-contract',
+    content: `
+      <h2>Conditions Générales d'Utilisation (CGU)</h2>
+      <p><em>Dernière mise à jour : juin 2024</em></p>
+
+      <h3>1. Objet</h3>
+      <p>Les présentes CGU ont pour objet de définir les modalités et conditions d'utilisation du service FlyNow, plateforme de recherche et de réservation de vols en ligne.</p>
+
+      <h3>2. Accès au service</h3>
+      <p>L'accès au service est gratuit. La création d'un compte est nécessaire pour effectuer une réservation. L'utilisateur s'engage à fournir des informations exactes lors de son inscription.</p>
+
+      <h3>3. Obligations de l'utilisateur</h3>
+      <ul>
+        <li>Ne pas utiliser le service à des fins frauduleuses ou illicites</li>
+        <li>Ne pas tenter de porter atteinte au bon fonctionnement du site</li>
+        <li>Maintenir la confidentialité de ses identifiants de connexion</li>
+        <li>Notifier FlyNow de tout accès non autorisé à son compte</li>
+      </ul>
+
+      <h3>4. Réservations</h3>
+      <p>Les réservations effectuées sur FlyNow sont soumises à disponibilité. Le prix affiché est définitif au moment de la confirmation. Toute annulation doit être effectuée depuis votre espace "Mes réservations".</p>
+
+      <h3>5. Données personnelles</h3>
+      <p>Le traitement de vos données est décrit dans notre <button class="btn-link-legal" onclick="showLegal('confidentialite')">Politique de confidentialité (RGPD)</button>.</p>
+
+      <h3>6. Modification des CGU</h3>
+      <p>FlyNow se réserve le droit de modifier les présentes CGU à tout moment. Les utilisateurs seront informés par email de toute modification substantielle.</p>
+    `
+  },
+  'confidentialite': {
+    title: 'Politique de confidentialité (RGPD)',
+    icon: 'fa-user-shield',
+    content: `
+      <h2>Politique de confidentialité</h2>
+      <p><em>Conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679)</em></p>
+
+      <h3>1. Responsable du traitement</h3>
+      <p><strong>FlyNow</strong>, 12 rue de l'Innovation, 75001 Paris — <a href="mailto:dpo@flynow.fr">dpo@flynow.fr</a></p>
+
+      <h3>2. Données collectées</h3>
+      <ul>
+        <li><strong>Compte :</strong> nom, adresse email, mot de passe haché (PBKDF2-SHA256)</li>
+        <li><strong>Réservations :</strong> prénom, nom, email passager, numéro de passeport (optionnel), nationalité (optionnel)</li>
+        <li><strong>Technique :</strong> cookies de session (JWT stocké en localStorage), logs d'accès anonymisés</li>
+      </ul>
+
+      <h3>3. Base légale</h3>
+      <p>Les traitements sont fondés sur :</p>
+      <ul>
+        <li>L'exécution du contrat (réservation de vol — Art. 6.1.b)</li>
+        <li>Le consentement explicite (cookies non essentiels — Art. 6.1.a)</li>
+        <li>L'obligation légale (conservation des transactions — Art. 6.1.c)</li>
+      </ul>
+
+      <h3>4. Durée de conservation</h3>
+      <ul>
+        <li>Données de compte : jusqu'à suppression du compte</li>
+        <li>Données de réservation : 3 ans après la date du vol</li>
+        <li>Logs techniques : 12 mois</li>
+      </ul>
+
+      <h3>5. Vos droits (Art. 15 à 22 RGPD)</h3>
+      <ul>
+        <li><strong>Accès :</strong> consultez votre profil depuis "Mon compte"</li>
+        <li><strong>Rectification :</strong> modifiez vos informations depuis votre compte</li>
+        <li><strong>Effacement :</strong> supprimez votre compte via le bouton dédié dans "Mon compte"</li>
+        <li><strong>Portabilité :</strong> contactez <a href="mailto:dpo@flynow.fr">dpo@flynow.fr</a></li>
+        <li><strong>Opposition / Limitation :</strong> contactez notre DPO</li>
+      </ul>
+
+      <h3>6. Sécurité</h3>
+      <p>Les mots de passe sont hachés avec PBKDF2-SHA256 (100 000 itérations). Les communications sont chiffrées via TLS 1.3. Les tokens d'authentification expirent après 7 jours.</p>
+
+      <h3>7. Cookies</h3>
+      <p>Nous utilisons uniquement un cookie de session (token JWT en localStorage) strictement nécessaire au fonctionnement du service. Aucun cookie publicitaire ni de tracking tiers n'est utilisé.</p>
+
+      <h3>8. Réclamation</h3>
+      <p>Vous pouvez introduire une réclamation auprès de la <strong>CNIL</strong> : <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a></p>
+    `
+  },
+  'accessibilite': {
+    title: 'Déclaration d\'accessibilité',
+    icon: 'fa-universal-access',
+    content: `
+      <h2>Déclaration d'accessibilité</h2>
+      <p><em>Conformément au Référentiel Général d'Amélioration de l'Accessibilité (RGAA 4.1)</em></p>
+
+      <h3>État de conformité</h3>
+      <p>FlyNow est en <strong>conformité partielle</strong> avec le RGAA 4.1. Les non-conformités et les dérogations sont listées ci-dessous.</p>
+
+      <h3>Résultats des tests</h3>
+      <ul>
+        <li><strong>Navigation clavier :</strong> ✅ Entièrement navigable au clavier (focus-visible, tabindex cohérent)</li>
+        <li><strong>Structure sémantique :</strong> ✅ Landmarks ARIA (banner, navigation, main, contentinfo), hiérarchie H1→H3 respectée</li>
+        <li><strong>Formulaires :</strong> ✅ Labels associés, aria-required, aria-describedby, messages d'erreur role="alert"</li>
+        <li><strong>Images :</strong> ✅ aria-hidden sur les icônes décoratives, alternatives textuelles sur les images informatives</li>
+        <li><strong>Couleurs :</strong> ✅ Contraste minimum 4.5:1 en texte normal, support prefers-contrast: high</li>
+        <li><strong>Mouvement :</strong> ✅ Support prefers-reduced-motion (animations désactivées)</li>
+        <li><strong>Modales :</strong> ✅ role="dialog", aria-modal="true", piège du focus, fermeture Echap</li>
+        <li><strong>Responsive :</strong> ✅ Mobile-first, reflow sans perte d'information jusqu'à 320px</li>
+      </ul>
+
+      <h3>Non-conformités connues</h3>
+      <ul>
+        <li>Les pages légales ne sont pas accessibles sans JavaScript (SPA)</li>
+        <li>L'interface d'administration (/admin) n'est pas couverte par cette déclaration</li>
+      </ul>
+
+      <h3>Contact accessibilité</h3>
+      <p>Pour signaler un problème d'accessibilité : <a href="mailto:a11y@flynow.fr">a11y@flynow.fr</a></p>
+      <p>Délai de réponse : 5 jours ouvrés.</p>
+
+      <h3>Voies de recours</h3>
+      <p>Si vous constatez un défaut d'accessibilité vous empêchant d'accéder à un contenu ou à une fonctionnalité, vous pouvez contacter le <a href="https://www.defenseurdesdroits.fr" target="_blank" rel="noopener noreferrer">Défenseur des droits</a>.</p>
+    `
+  }
+};
+
+function showLegal(page) {
+  const legal = LEGAL_PAGES[page];
+  if (!legal) return;
+  const content = $('#legal-content');
+  content.innerHTML = `
+    <div class="legal-page" role="article">
+      <div class="legal-header">
+        <i class="fas ${legal.icon} legal-icon" aria-hidden="true"></i>
+        <h2 id="legal-title" class="legal-page-title">${legal.title}</h2>
+      </div>
+      <div class="legal-body">${legal.content}</div>
+    </div>
+  `;
+  // Réactiver les liens inter-pages légales
+  content.querySelectorAll('.btn-link-legal').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const target = this.getAttribute('onclick').match(/showLegal\('([^']+)'\)/)?.[1];
+      if (target) showLegal(target);
+    });
+  });
+  showSection('legal-section');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 $('#btn-delete-account').addEventListener('click', () => {
@@ -750,6 +1078,36 @@ $$('.toggle-pw').forEach(btn => {
 });
 
 // ============================================================
+// ÉVÉNEMENTS NOUVELLES SECTIONS
+// ============================================================
+
+// Confirmation → boutons d'action
+document.getElementById('btn-print-ticket')?.addEventListener('click', () => window.print());
+document.getElementById('btn-go-bookings')?.addEventListener('click', () => {
+  if (!State.token) { openAuthModal(); return; }
+  loadBookings();
+});
+document.getElementById('btn-new-search')?.addEventListener('click', () => {
+  showSection('hero-section', 'features-section', 'destinations-section', 'search-section');
+});
+
+// Détail réservation → retour à la liste
+document.getElementById('btn-back-bookings')?.addEventListener('click', () => {
+  if (!State.token) { openAuthModal(); return; }
+  loadBookings();
+});
+
+// Section légale → retour accueil
+document.getElementById('btn-back-legal')?.addEventListener('click', () => showHome());
+
+// Footer : liens légaux
+document.getElementById('link-mentions-footer')?.addEventListener('click', (e) => { e.preventDefault(); showLegal('mentions-legales'); });
+document.getElementById('link-cgu')?.addEventListener('click', (e) => { e.preventDefault(); showLegal('cgu'); });
+document.getElementById('link-rgpd')?.addEventListener('click', (e) => { e.preventDefault(); showLegal('confidentialite'); });
+document.getElementById('link-a11y')?.addEventListener('click', (e) => { e.preventDefault(); showLegal('accessibilite'); });
+document.getElementById('link-mentions')?.addEventListener('click', (e) => { e.preventDefault(); showLegal('mentions-legales'); });
+
+// ============================================================
 // BANDEAU COOKIES RGPD
 // ============================================================
 (function initCookies() {
@@ -780,6 +1138,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Afficher la page d'accueil
   showHome();
+
+  // Charger les destinations populaires
+  loadDestinations();
 
   console.log('[FlyNow] Application initialisée. API: /api/auth | /api/flights | /api/bookings');
 });
