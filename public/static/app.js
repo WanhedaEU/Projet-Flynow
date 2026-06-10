@@ -12,8 +12,10 @@ const State = {
   token: localStorage.getItem('fn_token'),
   user: JSON.parse(localStorage.getItem('fn_user') || 'null'),
   selectedFlight: null,
-  searchParams: {},
+  searchParams: { flexible: false },
   allFlights: [],
+  searchMeta: {},      // stats prix/durée renvoyées par l'API (pour init sliders)
+  searchByDate: null,  // map date→{count, min_price_*} pour le calendrier flexible
 };
 
 // ============================================================
@@ -290,9 +292,130 @@ $('#btn-swap').addEventListener('click', () => {
   const orig = $('#origin');
   const dest = $('#destination');
   [orig.value, dest.value] = [dest.value, orig.value];
+  // Réinitialiser les autocompletes si actifs
+  closeAutocomplete('origin');
+  closeAutocomplete('destination');
 });
 
-// Soumission recherche
+// ============================================================
+// AUTOCOMPLETE AÉROPORT
+// Debounced fetch vers /api/flights/autocomplete?q=
+// Navigation clavier (↑ ↓ Entrée Echap)
+// ============================================================
+const AC_CACHE = {}; // cache mémoire pour éviter les requêtes redondantes
+let acTimers = {};   // timers debounce par champ
+
+function closeAutocomplete(fieldId) {
+  const list = document.getElementById(`ac-${fieldId}`);
+  if (list) { list.innerHTML = ''; list.style.display = 'none'; }
+}
+
+function buildAutocomplete(fieldId) {
+  const input = document.getElementById(fieldId);
+  if (!input) return;
+
+  // Créer le conteneur dropdown s'il n'existe pas encore
+  let list = document.getElementById(`ac-${fieldId}`);
+  if (!list) {
+    list = document.createElement('ul');
+    list.id = `ac-${fieldId}`;
+    list.className = 'autocomplete-dropdown';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Suggestions d\'aéroports');
+    input.parentNode.style.position = 'relative';
+    input.parentNode.appendChild(list);
+  }
+
+  // Fermer si clic en dehors
+  document.addEventListener('click', (e) => {
+    if (!input.parentNode.contains(e.target)) closeAutocomplete(fieldId);
+  });
+
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-controls', `ac-${fieldId}`);
+
+  input.addEventListener('input', () => {
+    clearTimeout(acTimers[fieldId]);
+    const q = input.value.trim();
+    if (q.length < 2) { closeAutocomplete(fieldId); return; }
+
+    acTimers[fieldId] = setTimeout(async () => {
+      const key = q.toLowerCase();
+      let suggestions;
+      if (AC_CACHE[key]) {
+        suggestions = AC_CACHE[key];
+      } else {
+        try {
+          const res = await fetch(`/api/flights/autocomplete?q=${encodeURIComponent(q)}`);
+          const json = await res.json();
+          suggestions = json.suggestions || [];
+          AC_CACHE[key] = suggestions;
+        } catch { suggestions = []; }
+      }
+      renderAcList(fieldId, suggestions, input, list);
+    }, 220); // délai debounce 220 ms
+  });
+
+  input.addEventListener('keydown', (e) => {
+    const items = list.querySelectorAll('.ac-item');
+    const focused = list.querySelector('.ac-item.focused');
+    const idx = [...items].indexOf(focused);
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[idx + 1]?.classList.add('focused');
+      items[idx + 1]?.scrollIntoView({ block: 'nearest' });
+      focused?.classList.remove('focused');
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (idx > 0) {
+        items[idx - 1].classList.add('focused');
+        items[idx - 1].scrollIntoView({ block: 'nearest' });
+        focused?.classList.remove('focused');
+      }
+    } else if (e.key === 'Enter' && focused) {
+      e.preventDefault();
+      input.value = focused.dataset.value;
+      closeAutocomplete(fieldId);
+    } else if (e.key === 'Escape') {
+      closeAutocomplete(fieldId);
+    }
+  });
+}
+
+function renderAcList(fieldId, suggestions, input, list) {
+  if (!suggestions.length) { closeAutocomplete(fieldId); return; }
+  list.innerHTML = suggestions.map((s, i) => `
+    <li class="ac-item" role="option" tabindex="-1"
+        data-value="${s.value}"
+        aria-label="${s.label}">
+      <span class="ac-code">${s.code}</span>
+      <span class="ac-label">${s.label}</span>
+    </li>
+  `).join('');
+  list.style.display = '';
+
+  list.querySelectorAll('.ac-item').forEach(item => {
+    item.addEventListener('mousedown', (e) => {
+      e.preventDefault(); // évite blur avant click
+      input.value = item.dataset.value;
+      closeAutocomplete(fieldId);
+    });
+    item.addEventListener('mouseover', () => {
+      list.querySelectorAll('.ac-item').forEach(i => i.classList.remove('focused'));
+      item.classList.add('focused');
+    });
+  });
+}
+
+// Initialiser l'autocomplete sur les deux champs
+buildAutocomplete('origin');
+buildAutocomplete('destination');
+
+// ============================================================
+// SOUMISSION RECHERCHE (enrichie : flexible, meta, summary)
+// ============================================================
 $('#search-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const origin = $('#origin').value.trim();
@@ -305,40 +428,335 @@ $('#search-form').addEventListener('submit', async (e) => {
     return;
   }
   $('#search-error').style.display = 'none';
+  closeAutocomplete('origin');
+  closeAutocomplete('destination');
 
   const cabinClass = $('#cabin-class').value;
-  State.searchParams = { origin, destination, date, cabin_class: cabinClass, passengers: parseInt($('#passengers').value) };
+  const passengers = parseInt($('#passengers').value) || 1;
+  // Lire l'état flexible depuis le bouton toggle s'il existe
+  const isFlexible = State.searchParams.flexible || false;
+
+  State.searchParams = { origin, destination, date, cabin_class: cabinClass, passengers, flexible: isFlexible };
 
   // Afficher la section résultats
   showSection('results-section');
   $('#search-loading').style.display = '';
   $('#results-list').innerHTML = '';
   $('#no-results').style.display = 'none';
+  $('#results-topbar').style.display = 'none';
+  $('#flexible-calendar').style.display = 'none';
 
-  const params = new URLSearchParams({ origin, destination, date, cabin_class: cabinClass });
+  const params = new URLSearchParams({
+    origin, destination, date,
+    cabin_class: cabinClass,
+    passengers: String(passengers),
+    flexible: isFlexible ? '1' : '0'
+  });
   const { ok, data } = await api('GET', `/api/flights/search?${params}`);
 
   $('#search-loading').style.display = 'none';
 
   if (!ok || !data.flights?.length) {
     $('#no-results').style.display = '';
+    // Afficher le hint contextuel
+    const hint = $('#no-results-hint');
+    if (hint) hint.textContent = isFlexible
+      ? 'Aucun vol trouvé même avec des dates flexibles.'
+      : 'Essayez d\'autres dates, d\'élargir vos filtres ou de modifier la destination.';
     return;
   }
 
   State.allFlights = data.flights;
-  renderFlights(data.flights);
+  State.searchMeta = data.meta || {};
+  State.searchByDate = data.by_date || null;
 
-  // Remplir le filtre compagnies
+  // Initialiser les sliders depuis les stats de l'API
+  initSliders(data.meta, cabinClass);
+
+  // Remplir le filtre compagnies depuis la réponse
   const airlines = [...new Set(data.flights.map(f => f.airline))];
   const select = $('#filter-airline');
   select.innerHTML = '<option value="">Toutes les compagnies</option>';
   airlines.forEach(a => select.insertAdjacentHTML('beforeend', `<option value="${a}">${a}</option>`));
+
+  // Topbar : compteur + résumé
+  renderResultsTopbar(data.count || data.flights.length, data.searched || {});
+
+  // Calendrier flexible si applicable
+  if (isFlexible && data.by_date) renderFlexibleCalendar(data.by_date, cabinClass);
+
+  // Rendu des vols
+  renderFlights(data.flights);
 });
 
+// ============================================================
+// TOPBAR RÉSULTATS : compteur + résumé de recherche
+// ============================================================
+function renderResultsTopbar(count, searched) {
+  const topbar = $('#results-topbar');
+  if (!topbar) return;
+
+  const countEl = $('#results-count');
+  if (countEl) countEl.textContent = `${count} vol${count > 1 ? 's' : ''} trouvé${count > 1 ? 's' : ''}`;
+
+  const summary = $('#search-summary');
+  if (summary && searched.origin) {
+    const cabinLabel = searched.cabin_class === 'business' ? 'Business' : 'Éco.';
+    const paxLabel = `${searched.passengers || 1} passager${(searched.passengers || 1) > 1 ? 's' : ''}`;
+    const dateLabel = searched.date ? new Date(searched.date + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
+    summary.innerHTML = `
+      <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+      <strong>${searched.origin}</strong>
+      <i class="fas fa-arrow-right" aria-hidden="true" style="font-size:.7rem;color:var(--color-text-muted)"></i>
+      <strong>${searched.destination}</strong>
+      ${dateLabel ? `<span class="sum-sep">·</span><i class="fas fa-calendar-alt" aria-hidden="true"></i>${dateLabel}` : ''}
+      <span class="sum-sep">·</span><i class="fas fa-users" aria-hidden="true"></i>${paxLabel}
+      <span class="sum-sep">·</span><span>${cabinLabel}</span>
+    `;
+  }
+  topbar.style.display = '';
+  updateFiltersActiveBadge();
+}
+
+// ============================================================
+// CALENDRIER FLEXIBLE ±3 jours
+// ============================================================
+function renderFlexibleCalendar(byDate, cabinClass) {
+  const calSection = $('#flexible-calendar');
+  const calGrid = $('#cal-grid');
+  if (!calSection || !calGrid) return;
+
+  const sortedDates = Object.keys(byDate).sort();
+  calGrid.innerHTML = sortedDates.map(dateStr => {
+    const info = byDate[dateStr];
+    const minPrice = cabinClass === 'business' ? info.min_price_business : info.min_price_economy;
+    const label = new Date(dateStr + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    const isTarget = dateStr === State.searchParams.date;
+    return `
+      <button class="cal-day${isTarget ? ' cal-day-target' : ''}"
+              onclick="calSelectDate('${dateStr}')"
+              aria-label="${info.count} vol${info.count > 1 ? 's' : ''} le ${label}, à partir de ${formatPrice(minPrice)}"
+              aria-pressed="${isTarget}">
+        <span class="cal-day-label">${label}</span>
+        <span class="cal-day-price">${formatPrice(minPrice)}</span>
+        <span class="cal-day-count">${info.count} vol${info.count > 1 ? 's' : ''}</span>
+      </button>
+    `;
+  }).join('');
+  calSection.style.display = '';
+}
+
+// Sélectionner une date depuis le calendrier flexible
+window.calSelectDate = function(dateStr) {
+  State.searchParams.date = dateStr;
+  $('#departure-date').value = dateStr;
+  // Re-filtrer sur les vols de cette date (côté client)
+  const filtered = State.allFlights.filter(f => f.departure_at && f.departure_at.startsWith(dateStr));
+  // Si aucun résultat local, relancer la recherche
+  if (!filtered.length) {
+    State.searchParams.flexible = false;
+    $('#search-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    return;
+  }
+  // Sinon afficher les vols de la date choisie
+  State.allFlights = filtered; // restreindre aux vols du jour sélectionné
+  renderFlights(filtered);
+  renderResultsTopbar(filtered.length, { ...State.searchParams, date: dateStr });
+  // Mettre à jour l'état actif dans le calendrier
+  document.querySelectorAll('.cal-day').forEach(btn => {
+    const isActive = btn.getAttribute('onclick')?.includes(dateStr);
+    btn.classList.toggle('cal-day-target', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  });
+};
+
+// ============================================================
+// SLIDERS (prix max, durée max) — initialisation & live labels
+// ============================================================
+function initSliders(meta, cabinClass) {
+  if (!meta) return;
+
+  // Prix max
+  const sliderPrice = $('#range-price');
+  const labelPrice = $('#label-price-max');
+  if (sliderPrice && meta.price_max != null) {
+    const maxPrice = cabinClass === 'business' ? (meta.price_max_business || meta.price_max) : meta.price_max;
+    sliderPrice.min = 0;
+    sliderPrice.max = Math.ceil(maxPrice * 1.05); // +5% marge
+    sliderPrice.value = sliderPrice.max;
+    if (labelPrice) labelPrice.textContent = formatPrice(parseFloat(sliderPrice.value));
+  }
+
+  // Durée max
+  const sliderDur = $('#range-duration');
+  const labelDur = $('#label-duration-max');
+  if (sliderDur && meta.duration_max != null) {
+    sliderDur.min = 0;
+    sliderDur.max = meta.duration_max;
+    sliderDur.value = meta.duration_max;
+    if (labelDur) labelDur.textContent = formatDuration(parseInt(sliderDur.value));
+  }
+}
+
+$('#range-price')?.addEventListener('input', function () {
+  const label = $('#label-price-max');
+  if (label) label.textContent = formatPrice(parseFloat(this.value));
+  applyFilters();
+});
+
+$('#range-duration')?.addEventListener('input', function () {
+  const label = $('#label-duration-max');
+  if (label) label.textContent = formatDuration(parseInt(this.value));
+  applyFilters();
+});
+
+// ============================================================
+// PANNEAU FILTRES : toggle, reset, time-slots
+// ============================================================
+
+// Ouvrir / fermer le panneau filtres avancés
+$('#btn-toggle-filters')?.addEventListener('click', function () {
+  const panel = $('#filters-panel');
+  if (!panel) return;
+  const open = panel.style.display === 'none' || panel.style.display === '';
+  // Initialiser à none si pas encore défini
+  if (panel.style.display === '') panel.style.display = 'none';
+  const nextOpen = panel.style.display === 'none';
+  panel.style.display = nextOpen ? '' : 'none';
+  this.setAttribute('aria-expanded', nextOpen);
+  const icon = this.querySelector('i');
+  if (icon) {
+    icon.className = nextOpen ? 'fas fa-times' : 'fas fa-sliders-h';
+  }
+  this.querySelector('.filter-btn-label').textContent = nextOpen ? 'Masquer les filtres' : 'Filtres avancés';
+  updateFiltersActiveBadge();
+});
+
+// Réinitialiser tous les filtres
+function resetFilters() {
+  const select = $('#filter-airline');
+  if (select) select.value = '';
+  const sortBy = $('#sort-by');
+  if (sortBy) sortBy.value = 'price_asc';
+
+  const sliderPrice = $('#range-price');
+  if (sliderPrice) {
+    sliderPrice.value = sliderPrice.max;
+    const lp = $('#label-price-max');
+    if (lp) lp.textContent = formatPrice(parseFloat(sliderPrice.max));
+  }
+  const sliderDur = $('#range-duration');
+  if (sliderDur) {
+    sliderDur.value = sliderDur.max;
+    const ld = $('#label-duration-max');
+    if (ld) ld.textContent = formatDuration(parseInt(sliderDur.max));
+  }
+  // Décocher les créneaux horaires
+  $$('.slot-checkbox').forEach(cb => { cb.checked = false; });
+
+  applyFilters();
+  updateFiltersActiveBadge();
+}
+
+$('#btn-reset-filters')?.addEventListener('click', resetFilters);
+$('#btn-reset-filters-empty')?.addEventListener('click', resetFilters);
+
+// Filtres créneaux horaires (événements)
+$$('.slot-checkbox').forEach(cb => cb.addEventListener('change', () => {
+  applyFilters();
+  updateFiltersActiveBadge();
+}));
+
+// Compagnies & tri : écoute déjà plus bas, on rebranche ici proprement
+$('#filter-airline')?.addEventListener('change', () => { applyFilters(); updateFiltersActiveBadge(); });
+$('#sort-by')?.addEventListener('change', applyFilters);
+
+// Badge compteur filtres actifs
+function updateFiltersActiveBadge() {
+  const badge = $('#filters-active-badge');
+  if (!badge) return;
+  let count = 0;
+  if ($('#filter-airline')?.value) count++;
+  const sliderPrice = $('#range-price');
+  if (sliderPrice && parseFloat(sliderPrice.value) < parseFloat(sliderPrice.max)) count++;
+  const sliderDur = $('#range-duration');
+  if (sliderDur && parseInt(sliderDur.value) < parseInt(sliderDur.max)) count++;
+  const activeSlots = [...$$('.slot-checkbox')].filter(cb => cb.checked);
+  if (activeSlots.length) count++;
+
+  badge.textContent = count > 0 ? String(count) : '';
+  badge.style.display = count > 0 ? '' : 'none';
+}
+
+// ============================================================
+// APPLYFILTERS — version enrichie
+// ============================================================
+function applyFilters() {
+  let flights = [...State.allFlights];
+  const cabin = State.searchParams.cabin_class || 'economy';
+
+  // Filtre compagnie
+  const airline = $('#filter-airline')?.value || '';
+  if (airline) flights = flights.filter(f => f.airline === airline);
+
+  // Filtre prix max
+  const sliderPrice = $('#range-price');
+  if (sliderPrice) {
+    const priceMax = parseFloat(sliderPrice.value);
+    flights = flights.filter(f => {
+      const p = cabin === 'business' ? f.price_business : f.price_economy;
+      return p <= priceMax;
+    });
+  }
+
+  // Filtre durée max
+  const sliderDur = $('#range-duration');
+  if (sliderDur) {
+    const durMax = parseInt(sliderDur.value);
+    flights = flights.filter(f => f.duration_min <= durMax);
+  }
+
+  // Filtre créneaux horaires (morning 6-12, afternoon 12-18, evening 18-22, night 22-6)
+  const activeSlots = [...$$('.slot-checkbox')].filter(cb => cb.checked).map(cb => cb.value);
+  if (activeSlots.length) {
+    flights = flights.filter(f => {
+      const h = new Date(f.departure_at).getHours();
+      return activeSlots.some(slot => {
+        if (slot === 'morning')   return h >= 6  && h < 12;
+        if (slot === 'afternoon') return h >= 12 && h < 18;
+        if (slot === 'evening')   return h >= 18 && h < 22;
+        if (slot === 'night')     return h >= 22 || h < 6;
+        return false;
+      });
+    });
+  }
+
+  // Tri
+  const sortBy = $('#sort-by')?.value || 'price_asc';
+  flights.sort((a, b) => {
+    if (sortBy === 'price_asc')     return (cabin === 'business' ? a.price_business - b.price_business : a.price_economy - b.price_economy);
+    if (sortBy === 'price_desc')    return (cabin === 'business' ? b.price_business - a.price_business : b.price_economy - a.price_economy);
+    if (sortBy === 'duration_asc')  return a.duration_min - b.duration_min;
+    if (sortBy === 'departure_asc') return new Date(a.departure_at) - new Date(b.departure_at);
+    if (sortBy === 'arrival_asc')   return new Date(a.arrival_at) - new Date(b.arrival_at);
+    return 0;
+  });
+
+  renderFlights(flights);
+
+  // Mettre à jour le compteur dans la topbar
+  const countEl = $('#results-count');
+  if (countEl) countEl.textContent = `${flights.length} vol${flights.length > 1 ? 's' : ''} trouvé${flights.length > 1 ? 's' : ''}`;
+}
+
+// ============================================================
+// RENDERVOLS — version enrichie (badge date en mode flexible)
+// ============================================================
 function renderFlights(flights) {
   const list = $('#results-list');
   const cabin = State.searchParams.cabin_class || 'economy';
   const pax = State.searchParams.passengers || 1;
+  const isFlexible = State.searchParams.flexible;
 
   if (!flights.length) { $('#no-results').style.display = ''; list.innerHTML = ''; return; }
   $('#no-results').style.display = 'none';
@@ -349,9 +767,14 @@ function renderFlights(flights) {
     const remaining = cabin === 'business' ? f.seats_business_remaining : f.seats_economy_remaining;
     const seatClass = remaining > 9 ? 'seats-many' : remaining > 3 ? 'seats-few' : 'seats-last';
     const seatLabel = remaining > 9 ? `${remaining} sièges` : remaining > 0 ? `Plus que ${remaining} !` : 'Complet';
+    // Badge date affiché en mode flexible (plusieurs dates possibles)
+    const dateBadge = isFlexible && f.departure_at
+      ? `<span class="flight-date-badge"><i class="fas fa-calendar-alt" aria-hidden="true"></i>${formatDate(f.departure_at)}</span>`
+      : '';
 
     return `
     <article class="flight-card" role="listitem" data-id="${f.id}" aria-label="Vol ${f.flight_number} ${f.origin_code} vers ${f.destination_code}">
+      ${dateBadge}
       <div class="flight-main">
         <div class="flight-route">
           <div class="route-point">
@@ -390,29 +813,6 @@ function renderFlights(flights) {
       </div>
     </article>`;
   }).join('');
-}
-
-// Filtres & tri
-$('#filter-airline').addEventListener('change', applyFilters);
-$('#sort-by').addEventListener('change', applyFilters);
-
-function applyFilters() {
-  let flights = [...State.allFlights];
-  const airline = $('#filter-airline').value;
-  const sortBy = $('#sort-by').value;
-  const cabin = State.searchParams.cabin_class || 'economy';
-
-  if (airline) flights = flights.filter(f => f.airline === airline);
-
-  flights.sort((a, b) => {
-    if (sortBy === 'price_asc') return (cabin === 'business' ? a.price_business - b.price_business : a.price_economy - b.price_economy);
-    if (sortBy === 'price_desc') return (cabin === 'business' ? b.price_business - a.price_business : b.price_economy - a.price_economy);
-    if (sortBy === 'duration_asc') return a.duration_min - b.duration_min;
-    if (sortBy === 'departure_asc') return new Date(a.departure_at) - new Date(b.departure_at);
-    return 0;
-  });
-
-  renderFlights(flights);
 }
 
 // ============================================================
@@ -1081,6 +1481,21 @@ $$('.toggle-pw').forEach(btn => {
 // ÉVÉNEMENTS NOUVELLES SECTIONS
 // ============================================================
 
+// Résultats → retour au formulaire de recherche
+document.getElementById('btn-back-search')?.addEventListener('click', () => {
+  showSection('hero-section', 'features-section', 'destinations-section', 'search-section');
+  setTimeout(() => {
+    const s = document.getElementById('search-section');
+    if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+});
+
+// Résultats → relancer en mode dates flexibles ±3j
+document.getElementById('btn-try-flexible')?.addEventListener('click', () => {
+  State.searchParams.flexible = true;
+  $('#search-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+});
+
 // Confirmation → boutons d'action
 document.getElementById('btn-print-ticket')?.addEventListener('click', () => window.print());
 document.getElementById('btn-go-bookings')?.addEventListener('click', () => {
@@ -1088,6 +1503,7 @@ document.getElementById('btn-go-bookings')?.addEventListener('click', () => {
   loadBookings();
 });
 document.getElementById('btn-new-search')?.addEventListener('click', () => {
+  State.searchParams.flexible = false;
   showSection('hero-section', 'features-section', 'destinations-section', 'search-section');
 });
 

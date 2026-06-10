@@ -261,32 +261,148 @@ app.get('*', (c) => {
 <!-- ================= RÉSULTATS DE RECHERCHE ================= -->
 <section id="results-section" class="results-section" aria-labelledby="results-title" style="display:none;">
   <div class="container">
-    <div class="results-header">
-      <h2 id="results-title" class="section-title">Résultats</h2>
-      <div class="results-filters" role="group" aria-label="Filtres des résultats">
-        <label for="filter-airline" class="sr-only">Filtrer par compagnie</label>
-        <select id="filter-airline" class="form-input form-select filter-select" aria-label="Filtrer par compagnie">
-          <option value="">Toutes les compagnies</option>
-        </select>
-        <label for="sort-by" class="sr-only">Trier les résultats</label>
-        <select id="sort-by" class="form-input form-select filter-select" aria-label="Trier les résultats">
-          <option value="price_asc">Prix croissant</option>
-          <option value="price_desc">Prix décroissant</option>
-          <option value="duration_asc">Durée croissante</option>
-          <option value="departure_asc">Départ le plus tôt</option>
-        </select>
+
+    <!-- En-tête : titre + compteur + bouton retour -->
+    <div class="results-topbar">
+      <div class="results-title-group">
+        <button class="btn btn-outline btn-sm" id="btn-back-search" aria-label="Modifier la recherche">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> Modifier
+        </button>
+        <h2 id="results-title" class="section-title">
+          Vols disponibles
+          <span id="results-count" class="results-count" aria-live="polite"></span>
+        </h2>
+      </div>
+      <button class="btn btn-outline btn-sm" id="btn-toggle-filters" aria-expanded="false" aria-controls="filters-panel">
+        <i class="fas fa-sliders-h" aria-hidden="true"></i> Filtres
+      </button>
+    </div>
+
+    <!-- Résumé de la recherche en cours -->
+    <div id="search-summary" class="search-summary" aria-live="polite"></div>
+
+    <!-- Vue calendrier ±3 jours (flexible) -->
+    <div id="flexible-calendar" class="flexible-calendar" style="display:none;" aria-label="Prix par date autour de votre recherche">
+      <h3 class="cal-title"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Prix par date (±3 jours)</h3>
+      <div id="cal-grid" class="cal-grid" role="list"></div>
+    </div>
+
+    <!-- Panneau filtres avancés (rétractable) -->
+    <div id="filters-panel" class="filters-panel" style="display:none;" role="region" aria-label="Filtres avancés">
+      <div class="filters-grid">
+
+        <!-- Filtre compagnie -->
+        <div class="filter-group">
+          <label for="filter-airline" class="filter-label">
+            <i class="fas fa-building" aria-hidden="true"></i> Compagnie
+          </label>
+          <select id="filter-airline" class="form-input form-select" aria-label="Filtrer par compagnie">
+            <option value="">Toutes</option>
+          </select>
+        </div>
+
+        <!-- Filtre tri -->
+        <div class="filter-group">
+          <label for="sort-by" class="filter-label">
+            <i class="fas fa-sort" aria-hidden="true"></i> Trier par
+          </label>
+          <select id="sort-by" class="form-input form-select" aria-label="Trier les résultats">
+            <option value="price_asc">Prix croissant</option>
+            <option value="price_desc">Prix décroissant</option>
+            <option value="duration_asc">Durée la plus courte</option>
+            <option value="departure_asc">Départ le plus tôt</option>
+            <option value="departure_desc">Départ le plus tard</option>
+          </select>
+        </div>
+
+        <!-- Filtre prix max -->
+        <div class="filter-group">
+          <label for="filter-price-max" class="filter-label">
+            <i class="fas fa-euro-sign" aria-hidden="true"></i> Prix max
+            <span id="price-max-display" class="filter-value-display"></span>
+          </label>
+          <input type="range" id="filter-price-max" class="filter-range"
+                 min="0" max="5000" step="10" value="5000"
+                 aria-label="Prix maximum par personne" />
+          <div class="range-labels">
+            <span>0 €</span><span id="range-price-max-label">5 000 €</span>
+          </div>
+        </div>
+
+        <!-- Filtre durée max -->
+        <div class="filter-group">
+          <label for="filter-duration-max" class="filter-label">
+            <i class="fas fa-clock" aria-hidden="true"></i> Durée max
+            <span id="duration-max-display" class="filter-value-display"></span>
+          </label>
+          <input type="range" id="filter-duration-max" class="filter-range"
+                 min="30" max="800" step="15" value="800"
+                 aria-label="Durée maximale du vol" />
+          <div class="range-labels">
+            <span>30 min</span><span id="range-duration-max-label">13h20</span>
+          </div>
+        </div>
+
+        <!-- Filtre heure de départ -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <i class="fas fa-sun" aria-hidden="true"></i> Heure de départ
+          </label>
+          <div class="time-slots" role="group" aria-label="Plages horaires de départ">
+            <label class="time-slot-label">
+              <input type="checkbox" class="time-slot-cb" value="morning" checked aria-label="Matin 6h-12h" />
+              <span>🌅 Matin<br/><small>6h – 12h</small></span>
+            </label>
+            <label class="time-slot-label">
+              <input type="checkbox" class="time-slot-cb" value="afternoon" checked aria-label="Après-midi 12h-18h" />
+              <span>☀️ Après-midi<br/><small>12h – 18h</small></span>
+            </label>
+            <label class="time-slot-label">
+              <input type="checkbox" class="time-slot-cb" value="evening" checked aria-label="Soir 18h-24h" />
+              <span>🌙 Soir<br/><small>18h – 24h</small></span>
+            </label>
+            <label class="time-slot-label">
+              <input type="checkbox" class="time-slot-cb" value="night" checked aria-label="Nuit 0h-6h" />
+              <span>🌃 Nuit<br/><small>0h – 6h</small></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Bouton reset filtres -->
+        <div class="filter-group filter-reset-group">
+          <button class="btn btn-outline btn-sm" id="btn-reset-filters" aria-label="Réinitialiser tous les filtres">
+            <i class="fas fa-undo" aria-hidden="true"></i> Réinitialiser
+          </button>
+          <span id="active-filters-count" class="active-filters-badge" style="display:none;"></span>
+        </div>
+
       </div>
     </div>
+
+    <!-- Zone de chargement -->
     <div id="search-loading" class="loading-state" aria-live="polite" style="display:none;">
       <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
       <span>Recherche des meilleurs vols...</span>
     </div>
+
+    <!-- Liste des résultats -->
     <div id="results-list" class="results-list" role="list" aria-label="Liste des vols disponibles"></div>
+
+    <!-- État vide -->
     <div id="no-results" class="empty-state" style="display:none;">
       <i class="fas fa-plane-slash" aria-hidden="true"></i>
-      <h3>Aucun vol disponible</h3>
-      <p>Essayez d'autres dates ou destinations.</p>
+      <h3>Aucun vol trouvé</h3>
+      <p id="no-results-hint">Essayez d'autres dates, d'élargir vos filtres ou de modifier la destination.</p>
+      <div class="no-results-actions">
+        <button class="btn btn-primary btn-sm" id="btn-reset-filters-empty" aria-label="Effacer tous les filtres">
+          <i class="fas fa-undo" aria-hidden="true"></i> Effacer les filtres
+        </button>
+        <button class="btn btn-outline btn-sm" id="btn-try-flexible" aria-label="Voir les vols sur des dates proches">
+          <i class="fas fa-calendar-alt" aria-hidden="true"></i> Dates flexibles ±3j
+        </button>
+      </div>
     </div>
+
   </div>
 </section>
 
