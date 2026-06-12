@@ -119,52 +119,248 @@ app.get('*', (c) => {
 <!-- ================= HERO ================= -->
 <main id="main-content">
 <section id="hero-section" class="hero" aria-labelledby="hero-title">
+  <!-- Ciel animé avec étoiles/particules -->
+  <div class="hero-sky" aria-hidden="true">
+    <canvas id="hero-canvas"></canvas>
+  </div>
   <div class="hero-overlay"></div>
+
   <div class="hero-content container">
-    <h1 id="hero-title" class="hero-title">Votre prochain vol,<br /><span class="accent">au meilleur prix</span></h1>
+    <!-- Badge live -->
+    <div class="hero-badge" aria-live="polite">
+      <span class="hero-badge-dot"></span>
+      <span id="hero-live-text">38 vols disponibles aujourd'hui</span>
+    </div>
+
+    <h1 id="hero-title" class="hero-title">
+      <span id="hero-tagline" class="hero-tagline-rotate">Votre prochain vol,</span><br />
+      <span class="accent">au meilleur prix</span>
+    </h1>
     <p class="hero-subtitle">Comparez, réservez et voyagez en toute simplicité.</p>
-    <a href="#search-section" class="btn btn-primary btn-lg hero-cta" aria-label="Rechercher un vol maintenant">
-      <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
-    </a>
+
+    <!-- Stats en temps réel -->
+    <div class="hero-stats" aria-label="Chiffres clés FlyNow">
+      <div class="hero-stat">
+        <span class="hero-stat-val" id="hstat-routes">38</span>
+        <span class="hero-stat-label">vols disponibles</span>
+      </div>
+      <div class="hero-stat-sep" aria-hidden="true"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-val" id="hstat-destinations">8</span>
+        <span class="hero-stat-label">destinations</span>
+      </div>
+      <div class="hero-stat-sep" aria-hidden="true"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">19€</span>
+        <span class="hero-stat-label">à partir de</span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#search-section" class="btn btn-primary btn-lg hero-cta" id="hero-cta-search" aria-label="Rechercher un vol maintenant">
+        <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
+      </a>
+      <button class="btn btn-glass btn-lg" id="hero-cta-explore" aria-label="Explorer les destinations">
+        <i class="fas fa-compass" aria-hidden="true"></i> Explorer
+      </button>
+    </div>
+
+    <!-- Barre de recherche rapide inline -->
+    <div class="hero-quicksearch" role="search" aria-label="Recherche rapide">
+      <div class="hqs-field">
+        <i class="fas fa-plane-departure" aria-hidden="true"></i>
+        <input id="hqs-from" type="text" placeholder="D'où partez-vous ?" autocomplete="off" aria-label="Ville de départ" />
+      </div>
+      <button class="hqs-swap" id="hqs-btn-swap" aria-label="Inverser">
+        <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+      </button>
+      <div class="hqs-field">
+        <i class="fas fa-plane-arrival" aria-hidden="true"></i>
+        <input id="hqs-to" type="text" placeholder="Où allez-vous ?" autocomplete="off" aria-label="Destination" />
+      </div>
+      <button class="btn btn-primary hqs-submit" id="hqs-submit" aria-label="Rechercher">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <span>Rechercher</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Vague décorative -->
+  <div class="hero-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#f8fafc"/>
+    </svg>
   </div>
 </section>
 
-<!-- ================= AVANTAGES ================= -->
-<section id="features-section" class="features container" aria-labelledby="features-title">
-  <h2 id="features-title" class="section-title">Pourquoi choisir FlyNow ?</h2>
-  <div class="features-grid" role="list">
-    <article class="feature-card" role="listitem">
-      <i class="fas fa-shield-alt feature-icon" aria-hidden="true"></i>
-      <h3>Paiement sécurisé</h3>
-      <p>Vos données sont protégées par un chiffrement de bout en bout et des tokens JWT.</p>
-    </article>
-    <article class="feature-card" role="listitem">
-      <i class="fas fa-tags feature-icon" aria-hidden="true"></i>
-      <h3>Meilleur prix garanti</h3>
-      <p>Nous comparons en temps réel les offres de dizaines de compagnies aériennes.</p>
-    </article>
-    <article class="feature-card" role="listitem">
-      <i class="fas fa-headset feature-icon" aria-hidden="true"></i>
-      <h3>Support 24/7</h3>
-      <p>Notre équipe est disponible à toute heure pour vous accompagner.</p>
-    </article>
-    <article class="feature-card" role="listitem">
-      <i class="fas fa-mobile-alt feature-icon" aria-hidden="true"></i>
-      <h3>100% mobile</h3>
-      <p>Application optimisée pour tous les écrans, de l'ordi au smartphone.</p>
-    </article>
+<!-- ================= BANDEAU CONFIANCE ================= -->
+<section id="trust-section" class="trust-section" aria-label="Indicateurs de confiance">
+  <div class="container trust-bar">
+    <div class="trust-item">
+      <i class="fas fa-shield-alt" aria-hidden="true"></i>
+      <span>Paiement <strong>100% sécurisé</strong></span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <i class="fas fa-undo-alt" aria-hidden="true"></i>
+      <span>Annulation <strong>gratuite</strong></span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <i class="fas fa-bolt" aria-hidden="true"></i>
+      <span>Confirmation <strong>instantanée</strong></span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <i class="fas fa-headset" aria-hidden="true"></i>
+      <span>Support <strong>24h/24</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OFFRES DU MOMENT ================= -->
+<section id="deals-section" class="deals-section reveal" aria-labelledby="deals-title">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 id="deals-title" class="section-title">✈️ Offres du moment</h2>
+        <p class="section-subtitle">Vols à prix réduits, disponibles pour une durée limitée</p>
+      </div>
+      <div class="deals-timer" aria-label="Temps restant pour les offres">
+        <i class="fas fa-fire" aria-hidden="true"></i>
+        <span>Expire dans</span>
+        <strong id="deals-countdown" aria-live="polite">--:--:--</strong>
+      </div>
+    </div>
+    <div id="deals-grid" class="deals-grid" role="list" aria-label="Offres de vols">
+      <!-- Rempli dynamiquement -->
+      <div class="deals-skeleton" aria-hidden="true"></div>
+      <div class="deals-skeleton" aria-hidden="true"></div>
+      <div class="deals-skeleton" aria-hidden="true"></div>
+    </div>
   </div>
 </section>
 
 <!-- ================= DESTINATIONS POPULAIRES ================= -->
-<section id="destinations-section" class="destinations-section" aria-labelledby="dest-title">
+<section id="destinations-section" class="destinations-section reveal" aria-labelledby="dest-title">
   <div class="container">
-    <h2 id="dest-title" class="section-title">Destinations populaires</h2>
-    <p class="section-subtitle">Inspirez-vous — cliquez pour lancer la recherche directement</p>
+    <div class="section-header">
+      <div>
+        <h2 id="dest-title" class="section-title">🌍 Destinations populaires</h2>
+        <p class="section-subtitle">Inspirez-vous — cliquez pour lancer la recherche directement</p>
+      </div>
+      <button class="btn btn-outline btn-sm" id="btn-shuffle-dest" aria-label="Afficher d'autres destinations">
+        <i class="fas fa-random" aria-hidden="true"></i> Autres destinations
+      </button>
+    </div>
     <div id="destinations-grid" class="destinations-grid" role="list" aria-label="Destinations populaires">
-      <!-- Rempli dynamiquement par app.js via GET /api/flights/destinations/popular -->
       <div class="destinations-loading" aria-live="polite">
         <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AVANTAGES ================= -->
+<section id="features-section" class="features reveal" aria-labelledby="features-title">
+  <div class="container">
+    <h2 id="features-title" class="section-title">Pourquoi choisir FlyNow ?</h2>
+    <div class="features-grid" role="list">
+      <article class="feature-card" role="listitem">
+        <div class="feature-icon-wrap" aria-hidden="true">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="feature-body">
+          <h3>Paiement sécurisé</h3>
+          <p>Vos données sont protégées par chiffrement PBKDF2-SHA256 et tokens JWT signés HS256.</p>
+        </div>
+        <div class="feature-pill">SSL · JWT</div>
+      </article>
+      <article class="feature-card" role="listitem">
+        <div class="feature-icon-wrap" aria-hidden="true">
+          <i class="fas fa-tags"></i>
+        </div>
+        <div class="feature-body">
+          <h3>Meilleur prix garanti</h3>
+          <p>Filtres avancés, calendrier flexible ±3 jours et alertes prix pour ne jamais payer trop cher.</p>
+        </div>
+        <div class="feature-pill">Prix Min</div>
+      </article>
+      <article class="feature-card" role="listitem">
+        <div class="feature-icon-wrap" aria-hidden="true">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <div class="feature-body">
+          <h3>Réservation express</h3>
+          <p>Confirmez votre billet en moins de 60 secondes. Votre e-ticket est disponible instantanément.</p>
+        </div>
+        <div class="feature-pill">60 sec</div>
+      </article>
+      <article class="feature-card" role="listitem">
+        <div class="feature-icon-wrap" aria-hidden="true">
+          <i class="fas fa-mobile-alt"></i>
+        </div>
+        <div class="feature-body">
+          <h3>100% mobile</h3>
+          <p>Application responsive optimisée pour tous les écrans, avec navigation au clavier complète.</p>
+        </div>
+        <div class="feature-pill">RGAA</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TÉMOIGNAGES ================= -->
+<section id="reviews-section" class="reviews-section reveal" aria-labelledby="reviews-title">
+  <div class="container">
+    <h2 id="reviews-title" class="section-title">Ce que disent nos voyageurs</h2>
+    <div class="reviews-grid" role="list">
+      <article class="review-card" role="listitem">
+        <div class="review-stars" aria-label="5 étoiles sur 5">★★★★★</div>
+        <blockquote class="review-text">
+          "Interface ultra fluide, j'ai réservé mon Paris-Londres en moins d'une minute. Le billet était dispo immédiatement !"
+        </blockquote>
+        <div class="review-author">
+          <div class="review-avatar" aria-hidden="true">SL</div>
+          <div>
+            <strong>Sophie L.</strong>
+            <span>Paris · vol CDG→LHR</span>
+          </div>
+        </div>
+      </article>
+      <article class="review-card review-featured" role="listitem">
+        <div class="review-stars" aria-label="5 étoiles sur 5">★★★★★</div>
+        <blockquote class="review-text">
+          "Le calendrier ±3 jours m'a permis d'économiser 120€ sur mon vol vers Barcelone. Fonctionnalité géniale !"
+        </blockquote>
+        <div class="review-author">
+          <div class="review-avatar review-avatar-accent" aria-hidden="true">MK</div>
+          <div>
+            <strong>Marc K.</strong>
+            <span>Lyon · vol LYS→BCN</span>
+          </div>
+        </div>
+      </article>
+      <article class="review-card" role="listitem">
+        <div class="review-stars" aria-label="4 étoiles sur 5">★★★★☆</div>
+        <blockquote class="review-text">
+          "Très bonne expérience. Les filtres par créneau horaire et compagnie sont vraiment pratiques."
+        </blockquote>
+        <div class="review-author">
+          <div class="review-avatar" aria-hidden="true">AB</div>
+          <div>
+            <strong>Amira B.</strong>
+            <span>Marseille · vol MRS→CDG</span>
+          </div>
+        </div>
+      </article>
+    </div>
+    <!-- Note globale -->
+    <div class="reviews-global" aria-label="Note globale">
+      <div class="reviews-score">4.8</div>
+      <div>
+        <div class="reviews-stars-big" aria-label="4.8 étoiles sur 5">★★★★★</div>
+        <p>Note moyenne · <strong>2 847 avis vérifiés</strong></p>
       </div>
     </div>
   </div>

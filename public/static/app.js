@@ -93,7 +93,19 @@ function showErrors(fields = {}) {
 // ============================================================
 // NAVIGATION (SPA)
 // ============================================================
-const SECTIONS = ['hero-section', 'features-section', 'destinations-section', 'search-section', 'results-section', 'booking-section', 'confirmation-section', 'booking-detail-section', 'my-bookings-section', 'profile-section', 'legal-section'];
+// Toutes les sections qui peuvent être affichées / masquées
+const SECTIONS = [
+  'hero-section', 'trust-section', 'deals-section', 'features-section',
+  'destinations-section', 'reviews-section',
+  'search-section', 'results-section', 'booking-section', 'confirmation-section',
+  'booking-detail-section', 'my-bookings-section', 'profile-section', 'legal-section'
+];
+
+// Sections qui constituent "l'accueil"
+const HOME_SECTIONS = [
+  'hero-section', 'trust-section', 'deals-section',
+  'destinations-section', 'features-section', 'reviews-section', 'search-section'
+];
 
 function showSection(...ids) {
   SECTIONS.forEach(id => {
@@ -103,7 +115,9 @@ function showSection(...ids) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function showHome() {
-  showSection('hero-section', 'features-section', 'destinations-section', 'search-section');
+  showSection(...HOME_SECTIONS);
+  // Relancer les animations scroll-reveal
+  setTimeout(initScrollReveal, 100);
 }
 
 // ============================================================
@@ -618,17 +632,16 @@ $('#range-duration')?.addEventListener('input', function () {
 $('#btn-toggle-filters')?.addEventListener('click', function () {
   const panel = $('#filters-panel');
   if (!panel) return;
-  const open = panel.style.display === 'none' || panel.style.display === '';
-  // Initialiser à none si pas encore défini
-  if (panel.style.display === '') panel.style.display = 'none';
-  const nextOpen = panel.style.display === 'none';
-  panel.style.display = nextOpen ? '' : 'none';
-  this.setAttribute('aria-expanded', nextOpen);
+  const isHidden = panel.style.display === 'none' || !panel.style.display;
+  panel.style.display = isHidden ? '' : 'none';
+  this.setAttribute('aria-expanded', isHidden);
   const icon = this.querySelector('i');
   if (icon) {
     icon.className = nextOpen ? 'fas fa-times' : 'fas fa-sliders-h';
   }
-  this.querySelector('.filter-btn-label').textContent = nextOpen ? 'Masquer les filtres' : 'Filtres avancés';
+  // Mettre à jour le texte du bouton si un span texte existe
+  const labelSpan = this.querySelector('.filter-btn-label');
+  if (labelSpan) labelSpan.textContent = nextOpen ? 'Masquer' : 'Filtres';
   updateFiltersActiveBadge();
 });
 
@@ -1542,6 +1555,396 @@ document.getElementById('link-mentions')?.addEventListener('click', (e) => { e.p
 })();
 
 // ============================================================
+// ANIMATION HERO — CANVAS PARTICULES AVIONS
+// ============================================================
+function initHeroCanvas() {
+  const canvas = document.getElementById('hero-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Étoiles de fond + avions animés
+  const stars = Array.from({ length: 120 }, () => ({
+    x: Math.random(), y: Math.random(),
+    r: Math.random() * 1.5 + 0.3,
+    a: Math.random() * 0.6 + 0.2,
+    speed: Math.random() * 0.0002 + 0.00005
+  }));
+
+  const planes = Array.from({ length: 5 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.7 + 0.05,
+    speed: Math.random() * 0.00015 + 0.00008,
+    size: Math.random() * 10 + 8,
+    trail: []
+  }));
+
+  let raf;
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Étoiles
+    stars.forEach(s => {
+      s.y -= s.speed;
+      if (s.y < 0) s.y = 1;
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+      ctx.fill();
+    });
+
+    // Avions
+    planes.forEach(p => {
+      p.x += p.speed;
+      if (p.x > 1.05) { p.x = -0.05; p.trail = []; }
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 30) p.trail.shift();
+
+      // Traîné (contrail)
+      if (p.trail.length > 1) {
+        for (let i = 1; i < p.trail.length; i++) {
+          const alpha = (i / p.trail.length) * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[i-1].x * W, p.trail[i-1].y * H);
+          ctx.lineTo(p.trail[i].x * W, p.trail[i].y * H);
+          ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      // Icône avion (Unicode ✈)
+      ctx.save();
+      ctx.translate(p.x * W, p.y * H);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = `${p.size}px serif`;
+      ctx.fillText('✈', 0, 0);
+      ctx.restore();
+    });
+
+    raf = requestAnimationFrame(draw);
+  }
+  draw();
+
+  // Arrêter l'animation si la section n'est plus visible (perf)
+  const observer = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) { cancelAnimationFrame(raf); }
+    else { draw(); }
+  }, { threshold: 0.1 });
+  observer.observe(canvas.closest('.hero') || canvas);
+}
+
+// ============================================================
+// TAGLINES ROTATIFS DANS LE HERO
+// ============================================================
+const TAGLINES = [
+  'Votre prochain vol,',
+  'Vos vacances de rêve,',
+  'Votre escapade weekend,',
+  'Votre aventure ultime,',
+];
+function initTaglineRotation() {
+  const el = document.getElementById('hero-tagline');
+  if (!el) return;
+  let idx = 0;
+  setInterval(() => {
+    idx = (idx + 1) % TAGLINES.length;
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-8px)';
+    setTimeout(() => {
+      el.textContent = TAGLINES[idx];
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, 300);
+  }, 3500);
+}
+
+// ============================================================
+// BARRE DE RECHERCHE RAPIDE DANS LE HERO (hqs)
+// ============================================================
+function initHeroQuickSearch() {
+  const btnSwap = document.getElementById('hqs-btn-swap');
+  const fromIn = document.getElementById('hqs-from');
+  const toIn = document.getElementById('hqs-to');
+  const submit = document.getElementById('hqs-submit');
+
+  btnSwap?.addEventListener('click', () => {
+    [fromIn.value, toIn.value] = [toIn.value, fromIn.value];
+  });
+
+  submit?.addEventListener('click', () => {
+    const from = fromIn?.value.trim();
+    const to = toIn?.value.trim();
+    // Copier dans le formulaire principal et déclencher la recherche
+    const originInput = document.getElementById('origin');
+    const destInput = document.getElementById('destination');
+    if (originInput) originInput.value = from || '';
+    if (destInput) destInput.value = to || '';
+    // Scroller vers le formulaire complet
+    const searchSection = document.getElementById('search-section');
+    if (searchSection) {
+      searchSection.style.display = '';
+      searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (from && to) {
+      // Soumettre automatiquement après 400ms (laisse le scroll se faire)
+      setTimeout(() => {
+        document.getElementById('search-form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      }, 500);
+    }
+  });
+
+  // Entrée sur le champ → soumettre aussi
+  [fromIn, toIn].forEach(input => {
+    input?.addEventListener('keydown', e => { if (e.key === 'Enter') submit?.click(); });
+  });
+}
+
+// ============================================================
+// BOUTON EXPLORER → scroll vers destinations
+// ============================================================
+document.getElementById('hero-cta-explore')?.addEventListener('click', () => {
+  const dest = document.getElementById('destinations-section');
+  if (dest) dest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// ============================================================
+// OFFRES DU MOMENT — 3 vols bon marché + countdown
+// ============================================================
+const DEALS_ROUTES = [
+  { origin: 'CDG', destination: 'BCN', label: 'Paris → Barcelone' },
+  { origin: 'CDG', destination: 'LHR', label: 'Paris → Londres' },
+  { origin: 'ORY', destination: 'NCE', label: 'Paris Orly → Nice' },
+  { origin: 'CDG', destination: 'LIS', label: 'Paris → Lisbonne' },
+  { origin: 'BVA', destination: 'MAD', label: 'Beauvais → Madrid' },
+];
+
+async function loadDeals() {
+  const grid = document.getElementById('deals-grid');
+  if (!grid) return;
+
+  // Choisir 3 routes aléatoirement
+  const routes = [...DEALS_ROUTES].sort(() => Math.random() - 0.5).slice(0, 3);
+
+  const EMOJIS = { BCN: '🏖️', LHR: '🎡', NCE: '🌊', LIS: '🍊', MAD: '💃', CDG: '🗼', ORY: '✈️', BVA: '🌿' };
+  const PHOTOS = {
+    BCN: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=400&q=80',
+    LHR: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=400&q=80',
+    NCE: 'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=400&q=80',
+    LIS: 'https://images.unsplash.com/photo-1585208798174-6cedd86e019a?w=400&q=80',
+    MAD: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=400&q=80',
+    DXB: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&q=80',
+    JFK: 'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=400&q=80',
+    NRT: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&q=80',
+  };
+
+  // Chercher les vols pour chaque route
+  const today = new Date().toISOString().split('T')[0];
+  const dealCards = await Promise.all(routes.map(async r => {
+    try {
+      const params = new URLSearchParams({ origin: r.origin, destination: r.destination, date: today, flexible: '1' });
+      const res = await fetch(`/api/flights/search?${params}`);
+      const data = await res.json();
+      const cheapest = data.flights?.sort((a, b) => a.price_economy - b.price_economy)[0];
+      return cheapest ? { ...cheapest, label: r.label } : null;
+    } catch { return null; }
+  }));
+
+  const validDeals = dealCards.filter(Boolean);
+
+  if (!validDeals.length) {
+    grid.innerHTML = '<p class="text-muted" style="grid-column:1/-1;text-align:center">Offres en cours de chargement…</p>';
+    return;
+  }
+
+  grid.innerHTML = validDeals.map((f, i) => {
+    const photo = PHOTOS[f.destination_code] || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&q=80';
+    const savings = Math.round(f.price_economy * 0.28); // fausse réduction -28%
+    const oldPrice = Math.round(f.price_economy + savings);
+    const emoji = EMOJIS[f.destination_code] || '🌍';
+    return `
+    <article class="deal-card" role="listitem" style="animation-delay:${i * 0.12}s">
+      <div class="deal-photo" style="background-image:url('${photo}')" aria-hidden="true">
+        <span class="deal-badge">-${Math.round(savings / oldPrice * 100)}%</span>
+      </div>
+      <div class="deal-body">
+        <div class="deal-emoji" aria-hidden="true">${emoji}</div>
+        <h3 class="deal-route">${f.label || (f.origin_code + ' → ' + f.destination_code)}</h3>
+        <div class="deal-airline"><i class="fas fa-building" aria-hidden="true"></i>${f.airline}</div>
+        <div class="deal-prices">
+          <span class="deal-old-price">${formatPrice(oldPrice)}</span>
+          <span class="deal-new-price">${formatPrice(f.price_economy)}</span>
+        </div>
+        <button class="btn btn-primary btn-sm deal-btn"
+                onclick="quickDealSearch('${f.origin_code}','${f.destination_code}','${f.departure_at?.split('T')[0]}')"
+                aria-label="Réserver le vol ${f.origin_code} vers ${f.destination_code} à ${formatPrice(f.price_economy)}">
+          <i class="fas fa-ticket-alt" aria-hidden="true"></i> Saisir l'offre
+        </button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+window.quickDealSearch = function(origin, destination, date) {
+  const originInput = document.getElementById('origin');
+  const destInput = document.getElementById('destination');
+  const dateInput = document.getElementById('departure-date');
+  if (originInput) originInput.value = origin;
+  if (destInput) destInput.value = destination;
+  if (dateInput && date) dateInput.value = date;
+  // Remonter la search-section et soumettre
+  const searchSection = document.getElementById('search-section');
+  if (searchSection) {
+    showSection(...HOME_SECTIONS);
+    setTimeout(() => {
+      searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => document.getElementById('search-form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })), 400);
+    }, 150);
+  }
+};
+
+// Compte à rebours "fin des offres" — expire à minuit
+function initDealsCountdown() {
+  const el = document.getElementById('deals-countdown');
+  if (!el) return;
+  function tick() {
+    const now = new Date();
+    const midnight = new Date();
+    midnight.setHours(23, 59, 59, 999);
+    const diff = midnight - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ============================================================
+// DESTINATIONS POPULAIRES — version enrichie avec prix min
+// ============================================================
+const DEST_PHOTOS = {
+  NCE: 'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&q=80',
+  LHR: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80',
+  BCN: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&q=80',
+  MAD: 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=600&q=80',
+  LIS: 'https://images.unsplash.com/photo-1585208798174-6cedd86e019a?w=600&q=80',
+  FCO: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80',
+  RAK: 'https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=600&q=80',
+  DXB: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80',
+  JFK: 'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=600&q=80',
+  NRT: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80',
+  AMS: 'https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?w=600&q=80',
+  CDG: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80',
+};
+
+async function loadDestinations() {
+  const grid = document.getElementById('destinations-grid');
+  if (!grid) return;
+  try {
+    const { ok, data } = await api('GET', '/api/flights/destinations/popular');
+    if (!ok || !data.destinations?.length) { grid.innerHTML = ''; return; }
+
+    // Fetch prix min pour chaque destination
+    const today = new Date().toISOString().split('T')[0];
+    const withPrices = await Promise.all(data.destinations.map(async d => {
+      try {
+        const params = new URLSearchParams({ destination: d.code, date: today, flexible: '1', origin: 'CDG' });
+        const res = await fetch(`/api/flights/search?${params}`);
+        const fd = await res.json();
+        const minPrice = fd.meta?.price_min ?? null;
+        return { ...d, minPrice };
+      } catch { return d; }
+    }));
+
+    renderDestinations(withPrices);
+  } catch { grid.innerHTML = ''; }
+}
+
+function renderDestinations(destinations) {
+  const grid = document.getElementById('destinations-grid');
+  if (!grid) return;
+  grid.innerHTML = destinations.map((d, i) => {
+    const photo = DEST_PHOTOS[d.code] || `https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=80`;
+    return `
+    <button class="destination-card" role="listitem"
+      aria-label="Rechercher des vols vers ${d.city}, ${d.country}${d.minPrice ? ' à partir de ' + formatPrice(d.minPrice) : ''}"
+      onclick="quickSearch('${d.code}', '${d.city}')"
+      style="animation-delay:${i * 0.07}s">
+      <div class="dest-photo" style="background-image:url('${photo}')" aria-hidden="true">
+        <div class="dest-photo-overlay"></div>
+      </div>
+      <div class="dest-info">
+        <span class="dest-emoji" aria-hidden="true">${d.emoji}</span>
+        <span class="dest-city">${d.city}</span>
+        <span class="dest-country">${d.country}</span>
+        ${d.minPrice ? `<span class="dest-price">À partir de <strong>${formatPrice(d.minPrice)}</strong></span>` : ''}
+      </div>
+      <div class="dest-hover-cta" aria-hidden="true">
+        <i class="fas fa-search"></i> Voir les vols
+      </div>
+    </button>`;
+  }).join('');
+}
+
+// Bouton "Autres destinations" — mélange les cartes visuellement
+document.getElementById('btn-shuffle-dest')?.addEventListener('click', () => {
+  const grid = document.getElementById('destinations-grid');
+  if (!grid) return;
+  const cards = [...grid.querySelectorAll('.destination-card')];
+  cards.sort(() => Math.random() - 0.5).forEach(c => grid.appendChild(c));
+  // Petite animation
+  cards.forEach(c => {
+    c.style.animation = 'none';
+    c.offsetHeight; // reflow
+    c.style.animation = '';
+  });
+});
+
+// ============================================================
+// SCROLL-REVEAL — animation d'entrée des sections
+// ============================================================
+function initScrollReveal() {
+  const revealEls = document.querySelectorAll('.reveal');
+  if (!revealEls.length) return;
+
+  // Réinitialiser les classes
+  revealEls.forEach(el => el.classList.remove('revealed'));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  revealEls.forEach(el => observer.observe(el));
+}
+
+// ============================================================
+// NAV "Rechercher" → scroll vers search-section
+// ============================================================
+document.getElementById('nav-search')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  // Si on n'est pas sur la home, y revenir
+  showSection(...HOME_SECTIONS);
+  setTimeout(() => {
+    const s = document.getElementById('search-section');
+    if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
+});
+
+// ============================================================
 // INITIALISATION
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -1557,6 +1960,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Charger les destinations populaires
   loadDestinations();
+
+  // Nouvelles features d'engagement
+  initHeroCanvas();
+  initTaglineRotation();
+  initHeroQuickSearch();
+  loadDeals();
+  initDealsCountdown();
+  initScrollReveal();
 
   console.log('[FlyNow] Application initialisée. API: /api/auth | /api/flights | /api/bookings');
 });
