@@ -763,32 +763,62 @@ main { flex: 1; }
 
 .dest-card {
   border-radius: var(--radius-xl); overflow: hidden;
-  box-shadow: var(--shadow-sm); transition: var(--transition-slow);
+  box-shadow: var(--shadow-md); transition: var(--transition-slow);
   cursor: pointer; position: relative;
 }
-.dest-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: var(--shadow-lg); }
-.dest-card:hover .dest-overlay { opacity: 1; }
+.dest-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: var(--shadow-xl); }
+.dest-card:hover .dest-cta { opacity: 1; transform: translateY(0); }
+.dest-card:hover .dest-overlay {
+  background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.05) 100%);
+}
 
 .dest-photo {
   aspect-ratio: 3/4;
   background: linear-gradient(160deg, #1e3a5f, #2563eb);
   position: relative; overflow: hidden;
 }
+/* zoom subtil de la photo au hover */
+.dest-photo::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: inherit;
+  background-size: cover;
+  transition: transform .5s ease;
+}
+.dest-card:hover .dest-photo::before { transform: scale(1.06); }
+
 .dest-overlay {
   position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,.75) 0%, rgba(0,0,0,.2) 50%, transparent 100%);
+  background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.25) 50%, transparent 100%);
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: var(--sp-4); gap: var(--sp-1);
-  transition: var(--transition-slow);
+  transition: background .3s ease;
+}
+.dest-emoji {
+  font-size: 1.6rem; line-height: 1;
+  margin-bottom: var(--sp-1);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.4));
 }
 .dest-name {
-  font-size: var(--font-size-base); font-weight: 800; color: #fff;
-  text-shadow: 0 1px 8px rgba(0,0,0,.4);
+  font-size: 1.05rem; font-weight: 800; color: #fff;
+  text-shadow: 0 1px 8px rgba(0,0,0,.5);
+  line-height: 1.2;
 }
-.dest-country { font-size: var(--font-size-xs); color: rgba(255,255,255,.8); }
+.dest-country {
+  font-size: var(--font-size-xs); color: rgba(255,255,255,.85);
+  font-weight: 500; letter-spacing: .03em;
+}
 .dest-price {
   font-size: var(--font-size-xs); font-weight: 700;
   color: #fbbf24; margin-top: var(--sp-1);
+  display: flex; align-items: center; gap: .3em;
+}
+.dest-cta {
+  margin-top: var(--sp-2);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .25s ease, transform .25s ease;
+  font-size: .78rem !important; padding: .35rem .8rem !important;
+  display: inline-flex; align-items: center; gap: .4em;
 }
 
 /* ============================================================

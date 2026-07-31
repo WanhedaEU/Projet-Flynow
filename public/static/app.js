@@ -610,7 +610,12 @@ async function loadDestinations() {
 
   try {
     const data = await api('/api/flights/destinations/popular');
-    State.destinations = data.destinations || [];
+    // Normalise : l'API retourne { city, code, country, emoji }
+    // renderDestinations attend { name, code, country }
+    State.destinations = (data.destinations || []).map(d => ({
+      ...d,
+      name: d.name || d.city || d.code,
+    }));
     renderDestinations(State.destinations);
   } catch {
     // Fallback statique
@@ -633,21 +638,26 @@ function renderDestinations(destinations) {
   if (!grid) return;
 
   const shown = destinations.slice(0, 8);
-  grid.innerHTML = shown.map(d => `
-    <article class="dest-card" role="article" aria-label="Destination ${esc(d.name)}">
-      <div class="dest-photo" style="background-image:url('${DEST_PHOTOS[d.code] || ''}');background-size:cover;background-position:center;aspect-ratio:3/4;" role="img" aria-label="Photo de ${esc(d.name)}">
+  grid.innerHTML = shown.map(d => {
+    const cityName = d.name || d.city || d.code;
+    const photo    = DEST_PHOTOS[d.code] || '';
+    const emoji    = d.emoji || '';
+    return `
+    <article class="dest-card" role="article" aria-label="Destination ${esc(cityName)}">
+      <div class="dest-photo" style="background-image:url('${photo}');background-size:cover;background-position:center;" role="img" aria-label="Photo de ${esc(cityName)}">
         <div class="dest-overlay">
-          <div class="dest-name">${esc(d.name)}</div>
+          ${emoji ? `<div class="dest-emoji">${emoji}</div>` : ''}
+          <div class="dest-name">${esc(cityName)}</div>
           <div class="dest-country">${esc(d.country || '')}</div>
-          ${d.min_price ? `<div class="dest-price">Dès ${formatPrice(d.min_price)}</div>` : ''}
-          <button class="btn btn-outline-white btn-sm" style="margin-top:.5rem;"
-                  onclick="quickSearch('CDG','${d.code}')">
-            Voir les vols
+          ${d.min_price ? `<div class="dest-price"><i class="fas fa-tag" aria-hidden="true"></i> Dès ${formatPrice(d.min_price)}</div>` : ''}
+          <button class="btn btn-outline-white btn-sm dest-cta"
+                  onclick="quickSearch('CDG','${esc(d.code)}')">
+            <i class="fas fa-plane" aria-hidden="true"></i> Voir les vols
           </button>
         </div>
       </div>
     </article>
-  `).join('');
+  `}).join('');
 }
 
 /* ---- Shuffle destinations ---- */
