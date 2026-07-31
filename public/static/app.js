@@ -2,6 +2,7 @@
    FlyNow — app.js
    SPA frontend complet — Hono + Cloudflare Workers + D1
    Architecture : State singleton + api() helper + showSection()
+   Dual-form : hero form (origin/destination) + standalone form (-sa suffix)
    ============================================================ */
 
 'use strict';
@@ -557,14 +558,34 @@ function startCountdown(id, days) {
   update();
 }
 
-/** Lance une recherche rapide depuis deal ou footer */
+/**
+ * Lance une recherche rapide depuis deal ou footer
+ * Remplit LES DEUX formulaires (hero + standalone) pour cohérence
+ */
 function quickSearch(origin, dest) {
   const today = new Date().toISOString().slice(0, 10);
-  document.getElementById('origin').value      = origin;
-  document.getElementById('destination').value = dest;
-  document.getElementById('departure-date').value = today;
+
+  // Remplir le formulaire hero
+  const originEl = document.getElementById('origin');
+  const destEl   = document.getElementById('destination');
+  const dateEl   = document.getElementById('departure-date');
+  if (originEl) { originEl.value = origin; originEl.dataset.code = origin; }
+  if (destEl)   { destEl.value   = dest;   destEl.dataset.code   = dest;   }
+  if (dateEl)   dateEl.value = today;
+
+  // Remplir le formulaire standalone
+  const originSa = document.getElementById('origin-sa');
+  const destSa   = document.getElementById('destination-sa');
+  const dateSa   = document.getElementById('departure-date-sa');
+  if (originSa) { originSa.value = origin; originSa.dataset.code = origin; }
+  if (destSa)   { destSa.value   = dest;   destSa.dataset.code   = dest;   }
+  if (dateSa)   dateSa.value = today;
+
+  // Aller sur la section search et déclencher la recherche depuis le formulaire standalone
   showSection('search');
-  setTimeout(() => document.getElementById('search-form').dispatchEvent(new Event('submit')), 100);
+  setTimeout(() => {
+    document.getElementById('search-form-standalone')?.dispatchEvent(new Event('submit'));
+  }, 100);
 }
 
 /* ---- Destinations populaires ---- */
@@ -654,7 +675,7 @@ function initScrollReveal() {
 
 /* ---- Hero buttons ---- */
 function initHero() {
-  document.getElementById('hero-btn-search')?.addEventListener('click', () => showSection('search'));
+  // Bouton "Créer un compte" dans le hero
   document.getElementById('hero-btn-register')?.addEventListener('click', () => {
     if (State.user) showSection('profile');
     else openModal('register');
@@ -670,7 +691,13 @@ async function fetchAutocomplete(q) {
   if (acCache[q]) return acCache[q];
   try {
     const data = await api(`/api/flights/autocomplete?q=${encodeURIComponent(q)}`);
-    acCache[q] = data.results || [];
+    // L'API retourne { suggestions: [{city, code}] }
+    const raw = data.suggestions || data.results || [];
+    // Normalise → { code, label }
+    acCache[q] = raw.map(r => ({
+      code:  r.code,
+      label: r.city || r.label || r.code,
+    }));
     return acCache[q];
   } catch { return []; }
 }
@@ -753,76 +780,205 @@ function updateAcActive(items, index) {
 }
 
 /* ============================================================
-   11. FORMULAIRE DE RECHERCHE
+   11. FORMULAIRE DE RECHERCHE — Architecture dual-form
+   ============================================================
+
+   Deux formulaires identiques :
+   - Hero form    : IDs sans suffixe  (origin, destination, departure-date, …)
+   - Standalone   : IDs avec suffixe  (origin-sa, destination-sa, departure-date-sa, …)
+
+   Les deux formulaires sont synchronisés via syncSearchForms().
+   handleSearch(e, source) lit les IDs corrects selon source ('hero' | 'sa').
    ============================================================ */
-function initSearchForm() {
-  // Date par défaut = aujourd'hui
-  const dateInput = document.getElementById('departure-date');
-  if (dateInput && !dateInput.value) {
-    dateInput.value = new Date().toISOString().slice(0, 10);
+
+/**
+ * Synchronise les champs d'un formulaire vers l'autre.
+ * @param {string} from - Suffixe source ('' pour hero, '-sa' pour standalone)
+ * @param {string} to   - Suffixe cible
+ */
+function syncSearchForms(from, to) {
+  const fields = ['origin', 'destination', 'departure-date', 'return-date', 'passengers', 'cabin-class'];
+  fields.forEach(field => {
+    const srcId  = from ? `${field}${from}` : field;
+    const dstId  = to   ? `${field}${to}`   : field;
+    const src = document.getElementById(srcId);
+    const dst = document.getElementById(dstId);
+    if (!src || !dst) return;
+    dst.value = src.value;
+    if (src.dataset.code) dst.dataset.code = src.dataset.code;
+  });
+
+  // Synchroniser aussi la checkbox flexible
+  const flexSrcId = from ? `flexible-search${from}` : 'flexible-search';
+  const flexDstId = to   ? `flexible-search${to}`   : 'flexible-search';
+  const flexSrc = document.getElementById(flexSrcId);
+  const flexDst = document.getElementById(flexDstId);
+  if (flexSrc && flexDst) flexDst.checked = flexSrc.checked;
+
+  // Synchroniser les onglets (oneway / roundtrip)
+  const owSrcId = from ? `tab-oneway${from}` : 'tab-oneway';
+  const owDstId = to   ? `tab-oneway${to}`   : 'tab-oneway';
+  const rtSrcId = from ? `tab-roundtrip${from}` : 'tab-roundtrip';
+  const rtDstId = to   ? `tab-roundtrip${to}`   : 'tab-roundtrip';
+  const rtSrc = document.getElementById(rtSrcId);
+  const rtDst = document.getElementById(rtDstId);
+  const owDst = document.getElementById(owDstId);
+
+  if (rtSrc && rtDst && owDst) {
+    const isRoundtrip = rtSrc.classList.contains('active');
+    rtDst.classList.toggle('active', isRoundtrip);
+    rtDst.setAttribute('aria-selected', isRoundtrip ? 'true' : 'false');
+    owDst.classList.toggle('active', !isRoundtrip);
+    owDst.setAttribute('aria-selected', !isRoundtrip ? 'true' : 'false');
+
+    // Afficher/cacher le champ retour destination
+    const rtGroupDstId = to ? `return-date-group${to}` : 'return-date-group';
+    const rtGroupDst = document.getElementById(rtGroupDstId);
+    if (rtGroupDst) rtGroupDst.style.display = isRoundtrip ? '' : 'none';
   }
+}
 
-  // Onglets
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
+/**
+ * Initialise les onglets aller simple / aller-retour pour UN formulaire.
+ * @param {string} onewayId    - ID du bouton onglet aller simple
+ * @param {string} roundtripId - ID du bouton onglet aller-retour
+ * @param {string} returnGroupId - ID du groupe de champs date retour
+ */
+function initTabGroup(onewayId, roundtripId, returnGroupId) {
+  const onewayBtn   = document.getElementById(onewayId);
+  const roundtripBtn = document.getElementById(roundtripId);
+  const returnGroup  = document.getElementById(returnGroupId);
 
-      const isRoundtrip = btn.dataset.tab === 'roundtrip';
-      const returnGroup = document.getElementById('return-date-group');
-      if (returnGroup) returnGroup.style.display = isRoundtrip ? '' : 'none';
-    });
+  if (!onewayBtn || !roundtripBtn) return;
+
+  onewayBtn.addEventListener('click', () => {
+    onewayBtn.classList.add('active');
+    onewayBtn.setAttribute('aria-selected', 'true');
+    roundtripBtn.classList.remove('active');
+    roundtripBtn.setAttribute('aria-selected', 'false');
+    if (returnGroup) returnGroup.style.display = 'none';
   });
 
-  // Bouton swap
-  document.getElementById('btn-swap')?.addEventListener('click', () => {
-    const origin = document.getElementById('origin');
-    const dest   = document.getElementById('destination');
-    if (!origin || !dest) return;
-    [origin.value, dest.value]             = [dest.value, origin.value];
-    [origin.dataset.code, dest.dataset.code] = [dest.dataset.code || '', origin.dataset.code || ''];
+  roundtripBtn.addEventListener('click', () => {
+    roundtripBtn.classList.add('active');
+    roundtripBtn.setAttribute('aria-selected', 'true');
+    onewayBtn.classList.remove('active');
+    onewayBtn.setAttribute('aria-selected', 'false');
+    if (returnGroup) returnGroup.style.display = '';
   });
+}
 
-  // Autocomplete
+/**
+ * Inverse les valeurs de départ / arrivée pour un formulaire donné.
+ * @param {string} originId      - ID du champ départ
+ * @param {string} destinationId - ID du champ arrivée
+ */
+function swapFields(originId, destinationId) {
+  const origin = document.getElementById(originId);
+  const dest   = document.getElementById(destinationId);
+  if (!origin || !dest) return;
+  [origin.value, dest.value]             = [dest.value, origin.value];
+  [origin.dataset.code, dest.dataset.code] = [dest.dataset.code || '', origin.dataset.code || ''];
+}
+
+/**
+ * Initialise les deux formulaires de recherche.
+ */
+function initSearchForm() {
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Dates par défaut — hero
+  const dateHero = document.getElementById('departure-date');
+  if (dateHero && !dateHero.value) dateHero.value = today;
+
+  // Dates par défaut — standalone
+  const dateSa = document.getElementById('departure-date-sa');
+  if (dateSa && !dateSa.value) dateSa.value = today;
+
+  // Onglets — hero
+  initTabGroup('tab-oneway', 'tab-roundtrip', 'return-date-group');
+
+  // Onglets — standalone
+  initTabGroup('tab-oneway-sa', 'tab-roundtrip-sa', 'return-date-group-sa');
+
+  // Swap — hero
+  document.getElementById('btn-swap')?.addEventListener('click', () => swapFields('origin', 'destination'));
+
+  // Swap — standalone
+  document.getElementById('btn-swap-sa')?.addEventListener('click', () => swapFields('origin-sa', 'destination-sa'));
+
+  // Autocomplete — hero
   initAutocomplete('origin',      'ac-origin');
   initAutocomplete('destination', 'ac-destination');
 
-  // Soumission
-  document.getElementById('search-form')?.addEventListener('submit', handleSearch);
+  // Autocomplete — standalone
+  initAutocomplete('origin-sa',      'ac-origin-sa');
+  initAutocomplete('destination-sa', 'ac-destination-sa');
+
+  // Soumission hero form → sync vers standalone puis search
+  document.getElementById('search-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    syncSearchForms('', '-sa');
+    handleSearch(e, 'hero');
+  });
+
+  // Soumission standalone → sync vers hero puis search
+  document.getElementById('search-form-standalone')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    syncSearchForms('-sa', '');
+    handleSearch(e, 'sa');
+  });
 }
 
-async function handleSearch(e) {
+/**
+ * Gère la soumission du formulaire de recherche.
+ * @param {Event}  e      - Événement de soumission (peut être null)
+ * @param {string} source - 'hero' (IDs sans suffixe) ou 'sa' (IDs avec -sa)
+ */
+async function handleSearch(e, source = 'hero') {
   e?.preventDefault();
 
-  const origin    = document.getElementById('origin');
-  const dest      = document.getElementById('destination');
-  const dateEl    = document.getElementById('departure-date');
-  const passengers = document.getElementById('passengers')?.value || '1';
-  const cabinClass = document.getElementById('cabin-class')?.value || 'economy';
-  const flexible   = document.getElementById('flexible-search')?.checked || false;
+  const suffix = source === 'sa' ? '-sa' : '';
+
+  const origin    = document.getElementById(`origin${suffix}`);
+  const dest      = document.getElementById(`destination${suffix}`);
+  const dateEl    = document.getElementById(`departure-date${suffix}`);
+  const passengers = document.getElementById(`passengers${suffix}`)?.value || '1';
+  const cabinClass = document.getElementById(`cabin-class${suffix}`)?.value || 'economy';
+  const flexible   = document.getElementById(`flexible-search${suffix}`)?.checked || false;
 
   // Validation
-  if (!origin?.value.trim()) { showToast('Champ requis', 'Veuillez saisir une ville de départ.', 'warning'); origin?.focus(); return; }
-  if (!dest?.value.trim())   { showToast('Champ requis', 'Veuillez saisir une ville d\'arrivée.', 'warning'); dest?.focus(); return; }
-  if (!dateEl?.value)        { showToast('Champ requis', 'Veuillez choisir une date de départ.', 'warning'); dateEl?.focus(); return; }
+  if (!origin?.value.trim()) {
+    showToast('Champ requis', 'Veuillez saisir une ville de départ.', 'warning');
+    origin?.focus(); return;
+  }
+  if (!dest?.value.trim()) {
+    showToast('Champ requis', 'Veuillez saisir une ville d\'arrivée.', 'warning');
+    dest?.focus(); return;
+  }
+  if (!dateEl?.value) {
+    showToast('Champ requis', 'Veuillez choisir une date de départ.', 'warning');
+    dateEl?.focus(); return;
+  }
 
   const params = {
-    origin:       origin.dataset.code || origin.value.trim(),
-    destination:  dest.dataset.code   || dest.value.trim(),
+    origin:         origin.dataset.code || origin.value.trim(),
+    destination:    dest.dataset.code   || dest.value.trim(),
     departure_date: dateEl.value,
     passengers,
-    cabin_class: cabinClass,
-    flexible:    flexible ? '1' : '0',
+    cabin_class:    cabinClass,
+    flexible:       flexible ? '1' : '0',
   };
   State.searchParams = params;
 
-  // UI chargement
-  const btn = document.getElementById('btn-search');
-  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Recherche…'; }
+  // UI chargement — les deux boutons search
+  const btns = [
+    document.getElementById('btn-search'),
+    document.getElementById('btn-search-sa'),
+  ];
+  btns.forEach(btn => {
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Recherche…'; }
+  });
 
   try {
     const qs   = new URLSearchParams(params).toString();
@@ -842,7 +998,9 @@ async function handleSearch(e) {
   } catch (err) {
     showToast('Erreur de recherche', err.message || 'Impossible de récupérer les vols.', 'error');
   } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-search" aria-hidden="true"></i> Rechercher'; }
+    btns.forEach(btn => {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-search" aria-hidden="true"></i> Rechercher'; }
+    });
   }
 }
 
@@ -858,14 +1016,15 @@ function renderResultsTopbar() {
   if (!topbar || !summary) return;
 
   const p = State.searchParams;
-  const origin = document.getElementById('origin')?.value || p.origin;
-  const dest   = document.getElementById('destination')?.value || p.destination;
+  // Récupère les valeurs depuis n'importe lequel des deux formulaires
+  const originVal = document.getElementById('origin')?.value || document.getElementById('origin-sa')?.value || p.origin;
+  const destVal   = document.getElementById('destination')?.value || document.getElementById('destination-sa')?.value || p.destination;
 
   summary.innerHTML = `
     <i class="fas fa-plane-departure" aria-hidden="true"></i>
-    <strong>${esc(origin)}</strong>
+    <strong>${esc(originVal)}</strong>
     <i class="fas fa-long-arrow-alt-right" aria-hidden="true" style="margin:0 .5rem;"></i>
-    <strong>${esc(dest)}</strong>
+    <strong>${esc(destVal)}</strong>
     &nbsp;·&nbsp; ${esc(p.departure_date)}
     &nbsp;·&nbsp; ${esc(p.passengers)} passager${p.passengers > 1 ? 's' : ''}
     &nbsp;·&nbsp; ${p.cabin_class === 'business' ? 'Business' : 'Économique'}
@@ -892,7 +1051,7 @@ function renderFlexibleCalendar() {
     const d = byDate[date];
     const isSelected = date === State.searchParams.departure_date;
     return `
-      <button class="calendar-day${isSelected ? ' selected' : ''}" 
+      <button class="calendar-day${isSelected ? ' selected' : ''}"
               onclick="calSelectDate('${date}')"
               aria-label="${formatDate(date + 'T12:00:00')} — dès ${formatPrice(d.min_price)}"
               aria-pressed="${isSelected}">
@@ -906,7 +1065,11 @@ function renderFlexibleCalendar() {
 
 function calSelectDate(date) {
   State.searchParams.departure_date = date;
-  document.getElementById('departure-date').value = date;
+  // Met à jour les deux formulaires
+  ['departure-date', 'departure-date-sa'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = date;
+  });
   // Re-filtrage côté client des vols correspondant à la date sélectionnée
   const filtered = State.allFlights.filter(f => f.departure_at?.startsWith(date));
   renderFlights(filtered.length ? filtered : State.allFlights);
@@ -1058,7 +1221,7 @@ function renderFlights(flights) {
   const list = document.getElementById('flights-list');
   if (!list) return;
 
-  const count   = document.getElementById('results-count');
+  const count = document.getElementById('results-count');
   if (count) count.textContent = `${flights.length} vol${flights.length !== 1 ? 's' : ''}`;
 
   if (!flights.length) {
@@ -1073,8 +1236,13 @@ function renderFlights(flights) {
       </div>
     `;
     document.getElementById('btn-try-flexible')?.addEventListener('click', () => {
-      document.getElementById('flexible-search').checked = true;
-      document.getElementById('search-form').dispatchEvent(new Event('submit'));
+      // Activer dates flexibles sur les deux formulaires
+      ['flexible-search', 'flexible-search-sa'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = true;
+      });
+      // Relancer depuis le formulaire standalone
+      document.getElementById('search-form-standalone')?.dispatchEvent(new Event('submit'));
     });
     return;
   }
@@ -1171,8 +1339,11 @@ function initResultsControls() {
 
   // Essayer flexible (bouton dans résultats)
   document.getElementById('btn-try-flexible')?.addEventListener('click', () => {
-    document.getElementById('flexible-search').checked = true;
-    handleSearch();
+    ['flexible-search', 'flexible-search-sa'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.checked = true;
+    });
+    handleSearch(null, 'sa');
   });
 }
 
@@ -1546,10 +1717,10 @@ async function init() {
   // Modales auth
   initModals();
 
-  // Hero
+  // Hero (bouton register uniquement — le formulaire de recherche est géré par initSearchForm)
   initHero();
 
-  // Formulaire recherche
+  // Formulaire recherche — dual-form (hero + standalone)
   initSearchForm();
 
   // Contrôles résultats

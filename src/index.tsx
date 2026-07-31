@@ -180,54 +180,173 @@ app.get('*', (c) => {
        ====================================================== -->
   <section id="section-home" aria-label="Page d'accueil">
 
-    <!-- HERO -->
+    <!-- HERO — photo de fond + formulaire intégré -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-content">
-        <div class="hero-badge">
-          <i class="fas fa-bolt" aria-hidden="true"></i>
-          Réservation instantanée · Sans frais cachés
-        </div>
+      <div class="container">
+        <div class="hero-inner">
 
-        <h1 id="hero-title">
-          Voyagez plus loin,<br>
-          payez <span class="accent">moins cher</span>
-        </h1>
+          <!-- Badge -->
+          <div class="hero-eyebrow">
+            <i class="fas fa-bolt" aria-hidden="true"></i>
+            Réservation instantanée &nbsp;·&nbsp; Sans frais cachés
+          </div>
 
-        <p class="hero-subtitle">
-          Des centaines de vols comparés en temps réel. Réservez en quelques clics,
-          gérez vos voyages depuis votre espace personnel.
-        </p>
+          <!-- Titre -->
+          <h1 id="hero-title">
+            Voyagez plus loin,<br>
+            payez <span class="accent">moins cher</span>
+          </h1>
 
-        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-lg" id="hero-btn-search">
-            <i class="fas fa-search" aria-hidden="true"></i>
-            Rechercher un vol
-          </button>
-          <button class="btn btn-outline-white btn-lg" id="hero-btn-register">
-            <i class="fas fa-user-plus" aria-hidden="true"></i>
-            Créer un compte
-          </button>
-        </div>
+          <p class="hero-subtitle">
+            Des centaines de vols comparés en temps réel. Réservez en quelques clics,
+            gérez vos voyages depuis votre espace personnel.
+          </p>
 
-        <div class="hero-stats" role="list">
-          <div class="hero-stat" role="listitem">
-            <div class="hero-stat-value">38+</div>
-            <div class="hero-stat-label">Vols disponibles</div>
+          <!-- ── SEARCH CARD intégrée dans le hero ──────────── -->
+          <div class="search-hero-card" id="hero-search-card">
+            <form id="search-form" novalidate aria-label="Formulaire de recherche de vols">
+
+              <!-- Onglets -->
+              <div class="search-tabs" role="tablist" aria-label="Type de voyage">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true"
+                        data-tab="oneway" id="tab-oneway">
+                  <i class="fas fa-plane" aria-hidden="true"></i> Aller simple
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false"
+                        data-tab="roundtrip" id="tab-roundtrip">
+                  <i class="fas fa-exchange-alt" aria-hidden="true"></i> Aller-retour
+                </button>
+              </div>
+
+              <!-- Champs de recherche -->
+              <div class="search-fields">
+                <!-- Départ -->
+                <div class="form-group" style="position:relative;">
+                  <label for="origin" class="form-label">Départ <span aria-hidden="true">*</span></label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-plane-departure input-icon" aria-hidden="true"></i>
+                    <input type="text" id="origin" name="origin" class="form-input"
+                           placeholder="Ville ou code IATA" autocomplete="off"
+                           required aria-required="true" aria-describedby="origin-hint" />
+                  </div>
+                  <span id="origin-hint" class="input-hint">Ex : Paris, CDG, Nice, NCE</span>
+                  <div class="autocomplete-list" id="ac-origin" role="listbox" style="display:none;" aria-label="Suggestions de départ"></div>
+                </div>
+
+                <!-- Swap -->
+                <button type="button" class="swap-btn" id="btn-swap" aria-label="Inverser départ et arrivée">
+                  <i class="fas fa-right-left" aria-hidden="true"></i>
+                </button>
+
+                <!-- Arrivée -->
+                <div class="form-group" style="position:relative;">
+                  <label for="destination" class="form-label">Arrivée <span aria-hidden="true">*</span></label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-plane-arrival input-icon" aria-hidden="true"></i>
+                    <input type="text" id="destination" name="destination" class="form-input"
+                           placeholder="Ville ou code IATA" autocomplete="off"
+                           required aria-required="true" aria-describedby="destination-hint" />
+                  </div>
+                  <span id="destination-hint" class="input-hint">Ex : Londres, LHR, New York, JFK</span>
+                  <div class="autocomplete-list" id="ac-destination" role="listbox" style="display:none;" aria-label="Suggestions d'arrivée"></div>
+                </div>
+
+                <!-- Date départ -->
+                <div class="form-group">
+                  <label for="departure-date" class="form-label">Date départ <span aria-hidden="true">*</span></label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-calendar input-icon" aria-hidden="true"></i>
+                    <input type="date" id="departure-date" name="departure_date" class="form-input"
+                           required aria-required="true" />
+                  </div>
+                </div>
+
+                <!-- Date retour (aller-retour) -->
+                <div class="form-group" id="return-date-group" style="display:none;">
+                  <label for="return-date" class="form-label">Date retour</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-calendar-check input-icon" aria-hidden="true"></i>
+                    <input type="date" id="return-date" name="return_date" class="form-input" />
+                  </div>
+                </div>
+
+                <!-- Passagers -->
+                <div class="form-group">
+                  <label for="passengers" class="form-label">Passagers</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-users input-icon" aria-hidden="true"></i>
+                    <select id="passengers" name="passengers" class="form-input form-select" aria-label="Nombre de passagers">
+                      <option value="1">1 passager</option>
+                      <option value="2">2 passagers</option>
+                      <option value="3">3 passagers</option>
+                      <option value="4">4 passagers</option>
+                      <option value="5">5 passagers</option>
+                      <option value="6">6 passagers</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Classe -->
+                <div class="form-group">
+                  <label for="cabin-class" class="form-label">Classe</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-star input-icon" aria-hidden="true"></i>
+                    <select id="cabin-class" name="cabin_class" class="form-input form-select" aria-label="Classe de cabine">
+                      <option value="economy">Économique</option>
+                      <option value="business">Business</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Options -->
+              <div class="search-options">
+                <label class="checkbox-group" style="cursor:pointer;">
+                  <input type="checkbox" id="flexible-search" name="flexible" />
+                  <span class="form-label-inline" style="font-size:.85rem;">
+                    <i class="fas fa-calendar-week" aria-hidden="true" style="color:var(--color-primary);margin-right:.25rem;"></i>
+                    Dates flexibles ±3 jours
+                  </span>
+                </label>
+              </div>
+
+              <!-- Bouton recherche -->
+              <div class="search-actions">
+                <button type="submit" class="btn btn-primary btn-xl" id="btn-search" style="min-width:220px;">
+                  <i class="fas fa-search" aria-hidden="true"></i>
+                  Rechercher un vol
+                </button>
+                <button type="button" class="btn btn-outline-white btn-xl" id="hero-btn-register" style="background:rgba(29,78,216,.08);color:var(--color-primary);border-color:var(--color-primary);">
+                  <i class="fas fa-user-plus" aria-hidden="true"></i>
+                  Créer un compte
+                </button>
+              </div>
+
+            </form>
           </div>
-          <div class="hero-stat" role="listitem">
-            <div class="hero-stat-value">10</div>
-            <div class="hero-stat-label">Destinations</div>
+
+          <!-- Stats -->
+          <div class="hero-stats" role="list">
+            <div class="hero-stat" role="listitem">
+              <div class="hero-stat-value">38+</div>
+              <div class="hero-stat-label">Vols disponibles</div>
+            </div>
+            <div class="hero-stat" role="listitem">
+              <div class="hero-stat-value">10</div>
+              <div class="hero-stat-label">Destinations</div>
+            </div>
+            <div class="hero-stat" role="listitem">
+              <div class="hero-stat-value">8</div>
+              <div class="hero-stat-label">Compagnies</div>
+            </div>
+            <div class="hero-stat" role="listitem">
+              <div class="hero-stat-value">100%</div>
+              <div class="hero-stat-label">Sécurisé</div>
+            </div>
           </div>
-          <div class="hero-stat" role="listitem">
-            <div class="hero-stat-value">8</div>
-            <div class="hero-stat-label">Compagnies</div>
-          </div>
-          <div class="hero-stat" role="listitem">
-            <div class="hero-stat-value">100%</div>
-            <div class="hero-stat-label">Sécurisé</div>
-          </div>
-        </div>
-      </div>
+
+        </div><!-- /hero-inner -->
+      </div><!-- /container -->
 
       <!-- Vague décorative -->
       <div class="hero-wave" aria-hidden="true">
@@ -395,122 +514,120 @@ app.get('*', (c) => {
   </section><!-- /section-home -->
 
   <!-- ======================================================
-       SECTION RECHERCHE
+       SECTION RECHERCHE (page dédiée, sans le hero)
        ====================================================== -->
   <section id="section-search" class="search-section" aria-labelledby="search-title" style="display:none;">
     <div class="container">
-      <h2 id="search-title" class="section-title">Rechercher un vol</h2>
-
-      <form id="search-form" class="search-form" novalidate aria-label="Formulaire de recherche de vols">
-
-        <!-- Onglets -->
-        <div class="search-tabs" role="tablist" aria-label="Type de voyage">
-          <button type="button" class="tab-btn active" role="tab" aria-selected="true"
-                  data-tab="oneway" id="tab-oneway">Aller simple</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false"
-                  data-tab="roundtrip" id="tab-roundtrip">Aller-retour</button>
+      <div style="text-align:center;margin-bottom:2rem;">
+        <div class="hero-eyebrow" style="display:inline-flex;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff;margin-bottom:1rem;">
+          <i class="fas fa-search" aria-hidden="true"></i> Recherche de vol
         </div>
+        <h2 id="search-title" style="color:#fff;font-size:clamp(1.5rem,3vw,2rem);font-weight:900;letter-spacing:-.03em;">Trouvez le vol idéal</h2>
+      </div>
 
-        <!-- Champs -->
-        <div class="search-fields">
-          <!-- Départ -->
-          <div class="form-group" style="position:relative;">
-            <label for="origin" class="form-label">Départ <span aria-hidden="true">*</span></label>
-            <div class="input-with-icon">
-              <i class="fas fa-plane-departure input-icon" aria-hidden="true"></i>
-              <input type="text" id="origin" name="origin" class="form-input"
-                     placeholder="Ville ou aéroport" autocomplete="off"
-                     required aria-required="true" aria-describedby="origin-hint" />
-            </div>
-            <span id="origin-hint" class="input-hint">Ex : Paris, CDG, Nice, NCE</span>
-            <div class="autocomplete-list" id="ac-origin" role="listbox" style="display:none;" aria-label="Suggestions de départ"></div>
+      <div class="search-section-card">
+        <form id="search-form-standalone" novalidate aria-label="Formulaire de recherche de vols">
+
+          <!-- Onglets -->
+          <div class="search-tabs" role="tablist" aria-label="Type de voyage">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true"
+                    data-tab="oneway" id="tab-oneway-sa">
+              <i class="fas fa-plane" aria-hidden="true"></i> Aller simple
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false"
+                    data-tab="roundtrip" id="tab-roundtrip-sa">
+              <i class="fas fa-exchange-alt" aria-hidden="true"></i> Aller-retour
+            </button>
           </div>
 
-          <!-- Swap -->
-          <button type="button" class="swap-btn" id="btn-swap" aria-label="Inverser départ et arrivée">
-            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
-          </button>
-
-          <!-- Arrivée -->
-          <div class="form-group" style="position:relative;">
-            <label for="destination" class="form-label">Arrivée <span aria-hidden="true">*</span></label>
-            <div class="input-with-icon">
-              <i class="fas fa-plane-arrival input-icon" aria-hidden="true"></i>
-              <input type="text" id="destination" name="destination" class="form-input"
-                     placeholder="Ville ou aéroport" autocomplete="off"
-                     required aria-required="true" aria-describedby="destination-hint" />
+          <!-- Champs -->
+          <div class="search-fields">
+            <div class="form-group" style="position:relative;">
+              <label for="origin-sa" class="form-label">Départ <span aria-hidden="true">*</span></label>
+              <div class="input-with-icon">
+                <i class="fas fa-plane-departure input-icon" aria-hidden="true"></i>
+                <input type="text" id="origin-sa" class="form-input"
+                       placeholder="Ville ou code IATA" autocomplete="off" required aria-required="true" />
+              </div>
+              <span class="input-hint">Ex : Paris, CDG, Nice, NCE</span>
+              <div class="autocomplete-list" id="ac-origin-sa" role="listbox" style="display:none;"></div>
             </div>
-            <span id="destination-hint" class="input-hint">Ex : Londres, LHR, New York, JFK</span>
-            <div class="autocomplete-list" id="ac-destination" role="listbox" style="display:none;" aria-label="Suggestions d'arrivée"></div>
+
+            <button type="button" class="swap-btn" id="btn-swap-sa" aria-label="Inverser départ et arrivée">
+              <i class="fas fa-right-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="form-group" style="position:relative;">
+              <label for="destination-sa" class="form-label">Arrivée <span aria-hidden="true">*</span></label>
+              <div class="input-with-icon">
+                <i class="fas fa-plane-arrival input-icon" aria-hidden="true"></i>
+                <input type="text" id="destination-sa" class="form-input"
+                       placeholder="Ville ou code IATA" autocomplete="off" required aria-required="true" />
+              </div>
+              <span class="input-hint">Ex : Londres, LHR, New York, JFK</span>
+              <div class="autocomplete-list" id="ac-destination-sa" role="listbox" style="display:none;"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="departure-date-sa" class="form-label">Date départ <span aria-hidden="true">*</span></label>
+              <div class="input-with-icon">
+                <i class="fas fa-calendar input-icon" aria-hidden="true"></i>
+                <input type="date" id="departure-date-sa" class="form-input" required aria-required="true" />
+              </div>
+            </div>
+
+            <div class="form-group" id="return-date-group-sa" style="display:none;">
+              <label for="return-date-sa" class="form-label">Date retour</label>
+              <div class="input-with-icon">
+                <i class="fas fa-calendar-check input-icon" aria-hidden="true"></i>
+                <input type="date" id="return-date-sa" class="form-input" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="passengers-sa" class="form-label">Passagers</label>
+              <div class="input-with-icon">
+                <i class="fas fa-users input-icon" aria-hidden="true"></i>
+                <select id="passengers-sa" class="form-input form-select" aria-label="Nombre de passagers">
+                  <option value="1">1 passager</option>
+                  <option value="2">2 passagers</option>
+                  <option value="3">3 passagers</option>
+                  <option value="4">4 passagers</option>
+                  <option value="5">5 passagers</option>
+                  <option value="6">6 passagers</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cabin-class-sa" class="form-label">Classe</label>
+              <div class="input-with-icon">
+                <i class="fas fa-star input-icon" aria-hidden="true"></i>
+                <select id="cabin-class-sa" class="form-input form-select" aria-label="Classe de cabine">
+                  <option value="economy">Économique</option>
+                  <option value="business">Business</option>
+                </select>
+              </div>
+            </div>
           </div>
 
-          <!-- Date départ -->
-          <div class="form-group">
-            <label for="departure-date" class="form-label">Date départ <span aria-hidden="true">*</span></label>
-            <div class="input-with-icon">
-              <i class="fas fa-calendar input-icon" aria-hidden="true"></i>
-              <input type="date" id="departure-date" name="departure_date" class="form-input"
-                     required aria-required="true" />
-            </div>
+          <div class="search-options">
+            <label class="checkbox-group" style="cursor:pointer;">
+              <input type="checkbox" id="flexible-search-sa" />
+              <span class="form-label-inline" style="font-size:.85rem;">
+                <i class="fas fa-calendar-week" aria-hidden="true" style="color:var(--color-primary);margin-right:.25rem;"></i>
+                Dates flexibles ±3 jours
+              </span>
+            </label>
           </div>
 
-          <!-- Date retour (aller-retour) -->
-          <div class="form-group" id="return-date-group" style="display:none;">
-            <label for="return-date" class="form-label">Date retour</label>
-            <div class="input-with-icon">
-              <i class="fas fa-calendar-check input-icon" aria-hidden="true"></i>
-              <input type="date" id="return-date" name="return_date" class="form-input" />
-            </div>
+          <div class="search-actions">
+            <button type="submit" class="btn btn-primary btn-xl" id="btn-search-sa" style="min-width:220px;">
+              <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
+            </button>
           </div>
-
-          <!-- Passagers -->
-          <div class="form-group">
-            <label for="passengers" class="form-label">Passagers</label>
-            <div class="input-with-icon">
-              <i class="fas fa-users input-icon" aria-hidden="true"></i>
-              <select id="passengers" name="passengers" class="form-input form-select"
-                      aria-label="Nombre de passagers">
-                <option value="1">1 passager</option>
-                <option value="2">2 passagers</option>
-                <option value="3">3 passagers</option>
-                <option value="4">4 passagers</option>
-                <option value="5">5 passagers</option>
-                <option value="6">6 passagers</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Classe -->
-          <div class="form-group">
-            <label for="cabin-class" class="form-label">Classe</label>
-            <div class="input-with-icon">
-              <i class="fas fa-star input-icon" aria-hidden="true"></i>
-              <select id="cabin-class" name="cabin_class" class="form-input form-select"
-                      aria-label="Classe de cabine">
-                <option value="economy">Économique</option>
-                <option value="business">Business</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Options recherche flexible -->
-        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap;">
-          <label class="checkbox-group" style="cursor:pointer;">
-            <input type="checkbox" id="flexible-search" name="flexible" />
-            <span class="form-label-inline">
-              <i class="fas fa-calendar-week" aria-hidden="true" style="color:var(--color-primary);margin-right:.25rem;"></i>
-              Dates flexibles ±3 jours
-            </span>
-          </label>
-        </div>
-
-        <div class="search-actions">
-          <button type="submit" class="btn btn-primary btn-lg" id="btn-search">
-            <i class="fas fa-search" aria-hidden="true"></i> Rechercher
-          </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </section>
 
