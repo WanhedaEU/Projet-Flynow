@@ -101,6 +101,9 @@ app.get('*', (c) => {
       <button class="nav-link" role="menuitem" data-section="search" id="nav-search">
         <i class="fas fa-search" aria-hidden="true"></i> Rechercher
       </button>
+      <button class="nav-link" role="menuitem" data-section="destinations" id="nav-destinations">
+        <i class="fas fa-globe" aria-hidden="true"></i> Destinations
+      </button>
       <button class="nav-link" role="menuitem" data-section="bookings" id="nav-bookings" style="display:none;">
         <i class="fas fa-ticket-alt" aria-hidden="true"></i> Mes réservations
       </button>
@@ -147,6 +150,9 @@ app.get('*', (c) => {
   </button>
   <button class="nav-mobile-link" data-section="search">
     <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
+  </button>
+  <button class="nav-mobile-link" data-section="destinations">
+    <i class="fas fa-globe" aria-hidden="true"></i> Destinations
   </button>
   <button class="nav-mobile-link" data-section="bookings" id="nav-mobile-bookings" style="display:none;">
     <i class="fas fa-ticket-alt" aria-hidden="true"></i> Mes réservations
@@ -630,6 +636,74 @@ app.get('*', (c) => {
       </div>
     </div>
   </section>
+
+  <!-- ======================================================
+       SECTION DESTINATIONS — toutes les destinations + prix
+       ====================================================== -->
+  <section id="section-destinations" class="destinations-section" style="display:none;" aria-labelledby="dest-page-title">
+
+    <!-- Hero bande -->
+    <div class="dest-page-hero">
+      <div class="container">
+        <h1 id="dest-page-title" class="dest-page-title">
+          <i class="fas fa-globe" aria-hidden="true"></i>
+          Toutes nos destinations
+        </h1>
+        <p class="dest-page-subtitle">Explorez le monde — vols disponibles au meilleur prix</p>
+
+        <!-- Barre recherche rapide -->
+        <div class="dest-page-search">
+          <div class="dest-search-input-wrap">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="text" id="dest-filter-text" placeholder="Rechercher une ville, un pays…" class="dest-search-input" autocomplete="off" />
+          </div>
+          <select id="dest-filter-continent" class="dest-filter-select" aria-label="Filtrer par continent">
+            <option value="">Tous les continents</option>
+            <option value="Europe">🌍 Europe</option>
+            <option value="Amériques">🌎 Amériques</option>
+            <option value="Afrique">🌍 Afrique</option>
+            <option value="Moyen-Orient">🌏 Moyen-Orient</option>
+            <option value="Asie">🌏 Asie</option>
+            <option value="Océanie">🌏 Océanie</option>
+          </select>
+          <select id="dest-filter-sort" class="dest-filter-select" aria-label="Trier par">
+            <option value="price_asc">Prix croissant</option>
+            <option value="price_desc">Prix décroissant</option>
+            <option value="alpha">Alphabétique</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <!-- Compteur -->
+      <div class="dest-page-count" id="dest-page-count">
+        <span id="dest-count-num">—</span> destination(s) trouvée(s)
+      </div>
+
+      <!-- Grille -->
+      <div class="dest-all-grid" id="dest-all-grid" aria-live="polite" aria-label="Liste des destinations">
+        <!-- Skeleton loader -->
+        <div class="dest-all-skeleton" aria-hidden="true"></div>
+        <div class="dest-all-skeleton" aria-hidden="true"></div>
+        <div class="dest-all-skeleton" aria-hidden="true"></div>
+        <div class="dest-all-skeleton" aria-hidden="true"></div>
+        <div class="dest-all-skeleton" aria-hidden="true"></div>
+        <div class="dest-all-skeleton" aria-hidden="true"></div>
+      </div>
+
+      <!-- Message aucun résultat -->
+      <div class="dest-empty" id="dest-empty" style="display:none;">
+        <i class="fas fa-plane-slash" aria-hidden="true"></i>
+        <p>Aucune destination ne correspond à votre recherche.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('dest-filter-text').value=''; document.getElementById('dest-filter-continent').value=''; loadDestinationsAll();">
+          Réinitialiser les filtres
+        </button>
+      </div>
+
+    </div>
+  </section><!-- /section-destinations -->
 
   <!-- ======================================================
        SECTION RÉSULTATS

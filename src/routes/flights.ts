@@ -173,6 +173,98 @@ flights.get('/autocomplete', async (c) => {
 })
 
 // ─────────────────────────────────────────────────────────────
+// GET /api/flights/destinations/all
+// Toutes les destinations distinctes avec prix min eco + business
+// ─────────────────────────────────────────────────────────────
+flights.get('/destinations/all', async (c) => {
+  const rows = await c.env.DB.prepare(`
+    SELECT
+      destination_code                    AS code,
+      destination                         AS city,
+      MIN(price_economy)                  AS min_price_economy,
+      MIN(price_business)                 AS min_price_business,
+      COUNT(*)                            AS flight_count,
+      MIN(departure_at)                   AS next_departure
+    FROM flights
+    WHERE status = 'scheduled'
+    GROUP BY destination_code, destination
+    ORDER BY min_price_economy ASC
+  `).all<{
+    code: string; city: string;
+    min_price_economy: number; min_price_business: number;
+    flight_count: number; next_departure: string;
+  }>()
+
+  // Enrichit avec métadonnées pays/emoji (même table de référence que /popular)
+  const META: Record<string, { country: string; emoji: string; continent: string }> = {
+    CDG: { country: 'France',          emoji: '🇫🇷', continent: 'Europe'        },
+    ORY: { country: 'France',          emoji: '🇫🇷', continent: 'Europe'        },
+    NCE: { country: 'France',          emoji: '🌴',  continent: 'Europe'        },
+    LYS: { country: 'France',          emoji: '🇫🇷', continent: 'Europe'        },
+    MRS: { country: 'France',          emoji: '🇫🇷', continent: 'Europe'        },
+    LHR: { country: 'Royaume-Uni',     emoji: '🇬🇧', continent: 'Europe'        },
+    LGW: { country: 'Royaume-Uni',     emoji: '🇬🇧', continent: 'Europe'        },
+    STN: { country: 'Royaume-Uni',     emoji: '🇬🇧', continent: 'Europe'        },
+    CIA: { country: 'Italie',          emoji: '🇮🇹', continent: 'Europe'        },
+    BCN: { country: 'Espagne',         emoji: '🇪🇸', continent: 'Europe'        },
+    MAD: { country: 'Espagne',         emoji: '🇪🇸', continent: 'Europe'        },
+    FCO: { country: 'Italie',          emoji: '🇮🇹', continent: 'Europe'        },
+    MXP: { country: 'Italie',          emoji: '🇮🇹', continent: 'Europe'        },
+    LIS: { country: 'Portugal',        emoji: '🇵🇹', continent: 'Europe'        },
+    AMS: { country: 'Pays-Bas',        emoji: '🇳🇱', continent: 'Europe'        },
+    BRU: { country: 'Belgique',        emoji: '🇧🇪', continent: 'Europe'        },
+    FRA: { country: 'Allemagne',       emoji: '🇩🇪', continent: 'Europe'        },
+    MUC: { country: 'Allemagne',       emoji: '🇩🇪', continent: 'Europe'        },
+    VIE: { country: 'Autriche',        emoji: '🇦🇹', continent: 'Europe'        },
+    ZRH: { country: 'Suisse',          emoji: '🇨🇭', continent: 'Europe'        },
+    GVA: { country: 'Suisse',          emoji: '🇨🇭', continent: 'Europe'        },
+    ATH: { country: 'Grèce',           emoji: '🇬🇷', continent: 'Europe'        },
+    DUB: { country: 'Irlande',         emoji: '🇮🇪', continent: 'Europe'        },
+    CPH: { country: 'Danemark',        emoji: '🇩🇰', continent: 'Europe'        },
+    ARN: { country: 'Suède',           emoji: '🇸🇪', continent: 'Europe'        },
+    JFK: { country: 'États-Unis',      emoji: '🗽',  continent: 'Amériques'     },
+    LAX: { country: 'États-Unis',      emoji: '🌴',  continent: 'Amériques'     },
+    MIA: { country: 'États-Unis',      emoji: '🌊',  continent: 'Amériques'     },
+    ORD: { country: 'États-Unis',      emoji: '🇺🇸', continent: 'Amériques'     },
+    YUL: { country: 'Canada',          emoji: '🇨🇦', continent: 'Amériques'     },
+    YYZ: { country: 'Canada',          emoji: '🇨🇦', continent: 'Amériques'     },
+    GRU: { country: 'Brésil',          emoji: '🇧🇷', continent: 'Amériques'     },
+    BOG: { country: 'Colombie',        emoji: '🇨🇴', continent: 'Amériques'     },
+    RAK: { country: 'Maroc',           emoji: '🇲🇦', continent: 'Afrique'       },
+    CMN: { country: 'Maroc',           emoji: '🇲🇦', continent: 'Afrique'       },
+    TUN: { country: 'Tunisie',         emoji: '🇹🇳', continent: 'Afrique'       },
+    ALG: { country: 'Algérie',         emoji: '🇩🇿', continent: 'Afrique'       },
+    CAI: { country: 'Égypte',          emoji: '🇪🇬', continent: 'Afrique'       },
+    JNB: { country: 'Afrique du Sud',  emoji: '🇿🇦', continent: 'Afrique'       },
+    NBO: { country: 'Kenya',           emoji: '🇰🇪', continent: 'Afrique'       },
+    DXB: { country: 'Émirats Arabes',  emoji: '🇦🇪', continent: 'Moyen-Orient'  },
+    AUH: { country: 'Émirats Arabes',  emoji: '🇦🇪', continent: 'Moyen-Orient'  },
+    DOH: { country: 'Qatar',           emoji: '🇶🇦', continent: 'Moyen-Orient'  },
+    IST: { country: 'Turquie',         emoji: '🇹🇷', continent: 'Moyen-Orient'  },
+    NRT: { country: 'Japon',           emoji: '🇯🇵', continent: 'Asie'          },
+    HND: { country: 'Japon',           emoji: '🇯🇵', continent: 'Asie'          },
+    PEK: { country: 'Chine',           emoji: '🇨🇳', continent: 'Asie'          },
+    PVG: { country: 'Chine',           emoji: '🇨🇳', continent: 'Asie'          },
+    BKK: { country: 'Thaïlande',       emoji: '🇹🇭', continent: 'Asie'          },
+    SIN: { country: 'Singapour',       emoji: '🇸🇬', continent: 'Asie'          },
+    HKG: { country: 'Hong Kong',       emoji: '🇭🇰', continent: 'Asie'          },
+    DEL: { country: 'Inde',            emoji: '🇮🇳', continent: 'Asie'          },
+    BOM: { country: 'Inde',            emoji: '🇮🇳', continent: 'Asie'          },
+    SYD: { country: 'Australie',       emoji: '🇦🇺', continent: 'Océanie'       },
+    MEL: { country: 'Australie',       emoji: '🇦🇺', continent: 'Océanie'       },
+  }
+
+  const enriched = rows.results.map(r => ({
+    ...r,
+    country:   META[r.code]?.country   ?? 'Monde',
+    emoji:     META[r.code]?.emoji     ?? '✈️',
+    continent: META[r.code]?.continent ?? 'Autre',
+  }))
+
+  return c.json({ destinations: enriched, count: enriched.length })
+})
+
+// ─────────────────────────────────────────────────────────────
 // GET /api/flights/destinations/popular
 // ─────────────────────────────────────────────────────────────
 flights.get('/destinations/popular', async (c) => {

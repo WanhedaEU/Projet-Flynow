@@ -92,7 +92,7 @@ async function api(path, options = {}) {
 /* ============================================================
    4. NAVIGATION SPA — showSection()
    ============================================================ */
-const SECTIONS = ['home', 'search', 'results', 'booking', 'bookings', 'profile', 'legal'];
+const SECTIONS = ['home', 'search', 'destinations', 'results', 'booking', 'bookings', 'profile', 'legal'];
 
 function showSection(name, options = {}) {
   if (!SECTIONS.includes(name)) return;
@@ -119,9 +119,10 @@ function showSection(name, options = {}) {
   if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 
   // Actions spécifiques à la section
-  if (name === 'bookings')  loadBookings();
-  if (name === 'profile')   loadProfile();
-  if (name === 'home')      initHome();
+  if (name === 'bookings')      loadBookings();
+  if (name === 'profile')       loadProfile();
+  if (name === 'home')          initHome();
+  if (name === 'destinations')  loadDestinationsAll();
 
   // Ferme le menu mobile si ouvert
   closeMobileMenu();
@@ -665,6 +666,152 @@ document.getElementById('btn-shuffle-dest')?.addEventListener('click', () => {
   const shuffled = [...State.destinations].sort(() => Math.random() - 0.5);
   renderDestinations(shuffled);
 });
+
+/* ============================================================
+   SECTION DESTINATIONS — toutes destinations avec prix
+   ============================================================ */
+
+/** Cache des destinations complètes (pour filtrage côté client) */
+let _allDestinations = [];
+
+async function loadDestinationsAll() {
+  const grid  = document.getElementById('dest-all-grid');
+  const count = document.getElementById('dest-count-num');
+  const empty = document.getElementById('dest-empty');
+  if (!grid) return;
+
+  // Skeleton
+  grid.innerHTML = Array(6).fill(
+    '<div class="dest-all-skeleton" aria-hidden="true"></div>'
+  ).join('');
+  if (empty) empty.style.display = 'none';
+
+  try {
+    const data = await api('/api/flights/destinations/all');
+    _allDestinations = (data.destinations || []).map(d => ({
+      ...d,
+      name: d.name || d.city || d.code,
+    }));
+  } catch {
+    // fallback : destinations populaires sans prix
+    _allDestinations = State.destinations.length
+      ? State.destinations
+      : [
+        { code: 'NCE', name: 'Nice',      city: 'Nice',      country: 'France',     emoji: '🌴', continent: 'Europe',    min_price_economy: 79  },
+        { code: 'LHR', name: 'Londres',   city: 'Londres',   country: 'Royaume-Uni',emoji: '🇬🇧', continent: 'Europe',    min_price_economy: 59  },
+        { code: 'BCN', name: 'Barcelone', city: 'Barcelone', country: 'Espagne',    emoji: '🇪🇸', continent: 'Europe',    min_price_economy: 89  },
+        { code: 'JFK', name: 'New York',  city: 'New York',  country: 'États-Unis', emoji: '🗽', continent: 'Amériques', min_price_economy: 389 },
+        { code: 'FCO', name: 'Rome',      city: 'Rome',      country: 'Italie',     emoji: '🇮🇹', continent: 'Europe',    min_price_economy: 99  },
+        { code: 'DXB', name: 'Dubaï',     city: 'Dubaï',     country: 'Émirats',    emoji: '🇦🇪', continent: 'Moyen-Orient', min_price_economy: 299 },
+      ];
+  }
+
+  // Init filtres (une seule fois)
+  const filterText      = document.getElementById('dest-filter-text');
+  const filterContinent = document.getElementById('dest-filter-continent');
+  const filterSort      = document.getElementById('dest-filter-sort');
+
+  const applyDestFilters = () => {
+    const q    = filterText?.value.toLowerCase().trim() || '';
+    const cont = filterContinent?.value || '';
+    const sort = filterSort?.value || 'price_asc';
+
+    let filtered = _allDestinations.filter(d => {
+      const city = (d.name || d.city || '').toLowerCase();
+      const country = (d.country || '').toLowerCase();
+      const code = (d.code || '').toLowerCase();
+      const matchText = !q || city.includes(q) || country.includes(q) || code.includes(q);
+      const matchCont = !cont || d.continent === cont;
+      return matchText && matchCont;
+    });
+
+    if (sort === 'price_asc')  filtered.sort((a, b) => (a.min_price_economy || 9999) - (b.min_price_economy || 9999));
+    if (sort === 'price_desc') filtered.sort((a, b) => (b.min_price_economy || 0)    - (a.min_price_economy || 0));
+    if (sort === 'alpha')      filtered.sort((a, b) => (a.name || a.city || '').localeCompare(b.name || b.city || '', 'fr'));
+
+    renderDestinationsAll(filtered);
+  };
+
+  // Listeners (idempotents grâce au remplacement du nœud)
+  if (filterText)      { filterText.oninput      = debounce(applyDestFilters, 200); }
+  if (filterContinent) { filterContinent.onchange = applyDestFilters; }
+  if (filterSort)      { filterSort.onchange      = applyDestFilters; }
+
+  applyDestFilters();
+}
+
+function renderDestinationsAll(list) {
+  const grid  = document.getElementById('dest-all-grid');
+  const count = document.getElementById('dest-count-num');
+  const empty = document.getElementById('dest-empty');
+  if (!grid) return;
+
+  if (count) count.textContent = list.length;
+
+  if (!list.length) {
+    grid.innerHTML = '';
+    if (empty) empty.style.display = '';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  grid.innerHTML = list.map(d => {
+    const cityName = d.name || d.city || d.code;
+    const photo    = DEST_PHOTOS[d.code] || '';
+    const priceEco = d.min_price_economy;
+    const priceBiz = d.min_price_business;
+    const count    = d.flight_count || 0;
+
+    return `
+    <article class="dest-all-card reveal" role="article" aria-label="Destination ${esc(cityName)}">
+      <!-- Photo -->
+      <div class="dest-all-photo" style="${photo ? `background-image:url('${photo}')` : ''}">
+        ${d.emoji ? `<span class="dest-all-emoji">${d.emoji}</span>` : ''}
+        ${d.continent ? `<span class="dest-all-continent">${esc(d.continent)}</span>` : ''}
+      </div>
+
+      <!-- Infos -->
+      <div class="dest-all-body">
+        <div class="dest-all-header">
+          <div>
+            <h3 class="dest-all-city">${esc(cityName)}</h3>
+            <p class="dest-all-country">
+              <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+              ${esc(d.country || '')}
+            </p>
+          </div>
+          <span class="dest-all-code">${esc(d.code)}</span>
+        </div>
+
+        <!-- Prix -->
+        <div class="dest-all-prices">
+          ${priceEco != null ? `
+          <div class="dest-all-price-item dest-all-price-eco">
+            <span class="dest-price-label">Économique</span>
+            <span class="dest-price-value">Dès <strong>${formatPrice(priceEco)}</strong></span>
+          </div>` : ''}
+          ${priceBiz != null ? `
+          <div class="dest-all-price-item dest-all-price-biz">
+            <span class="dest-price-label">Business</span>
+            <span class="dest-price-value">Dès <strong>${formatPrice(priceBiz)}</strong></span>
+          </div>` : ''}
+        </div>
+
+        <!-- Footer -->
+        <div class="dest-all-footer">
+          ${count > 0 ? `<span class="dest-all-flights-count"><i class="fas fa-plane" aria-hidden="true"></i> ${count} vol${count > 1 ? 's' : ''}</span>` : ''}
+          <button class="btn btn-primary btn-sm dest-all-cta"
+                  onclick="quickSearch('CDG','${esc(d.code)}')">
+            <i class="fas fa-search" aria-hidden="true"></i> Voir les vols
+          </button>
+        </div>
+      </div>
+    </article>
+  `}).join('');
+
+  // Déclenche scroll-reveal sur les nouvelles cartes
+  initScrollReveal();
+}
 
 /* ---- Scroll-reveal IntersectionObserver ---- */
 function initScrollReveal() {
