@@ -80,8 +80,10 @@
   --shadow-accent:  0 8px 24px rgba(249,115,22,.35);
 
   /* Transitions */
-  --transition:      all .2s cubic-bezier(.4,0,.2,1);
-  --transition-slow: all .4s cubic-bezier(.4,0,.2,1);
+  --transition:       all .2s cubic-bezier(.4,0,.2,1);
+  --transition-fast:  all .15s cubic-bezier(.4,0,.2,1);
+  --transition-slow:  all .4s cubic-bezier(.4,0,.2,1);
+  --transition-bounce: all .35s cubic-bezier(.34,1.56,.64,1);
 
   /* Layout */
   --container-max: 1240px;
@@ -250,6 +252,13 @@ main { flex: 1; }
 .btn-danger { background: var(--color-danger); color: #fff; }
 .btn-danger:hover { background: #b91c1c; }
 
+.btn-success {
+  background: var(--color-success); color: #fff;
+  box-shadow: 0 8px 24px rgba(22,163,74,.3);
+}
+.btn-success:hover { background: #15803d; transform: translateY(-1px); box-shadow: 0 12px 28px rgba(22,163,74,.4); }
+.btn-success:active { transform: none; }
+
 .btn-sm { padding: .4rem .875rem; font-size: var(--font-size-xs); border-radius: var(--radius-sm); }
 .btn-lg { padding: .85rem 1.75rem; font-size: var(--font-size-base); border-radius: var(--radius-lg); }
 .btn-xl { padding: 1rem 2rem; font-size: var(--font-size-lg); border-radius: var(--radius-lg); }
@@ -310,13 +319,19 @@ main { flex: 1; }
   position: sticky;
   top: 0;
   z-index: 900;
-  background: rgba(255,255,255,.92);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border-bottom: 1px solid rgba(226,232,240,.7);
+  background: rgba(255,255,255,.97);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  border-bottom: 1px solid rgba(226,232,240,.8);
   height: var(--header-height);
   display: flex;
   align-items: center;
+  transition: box-shadow .3s ease, background .3s ease;
+}
+.site-header.scrolled {
+  background: rgba(255,255,255,1);
+  box-shadow: 0 4px 24px rgba(0,0,0,.1), 0 1px 4px rgba(0,0,0,.06);
+  border-bottom-color: rgba(226,232,240,1);
 }
 
 .nav {
@@ -335,9 +350,14 @@ main { flex: 1; }
   text-decoration: none;
   letter-spacing: -.04em;
   flex-shrink: 0;
+  transition: var(--transition);
 }
-.nav-logo i { color: var(--color-accent); font-size: 1.1rem; }
-.nav-logo:hover { text-decoration: none; color: var(--color-primary-dark); }
+.nav-logo i {
+  color: var(--color-accent); font-size: 1.1rem;
+  transition: transform .4s ease;
+}
+.nav-logo:hover i { transform: translateX(3px) rotate(10deg); }
+.nav-logo:hover { text-decoration: none; opacity: .85; }
 
 .nav-links {
   display: none;
@@ -353,11 +373,22 @@ main { flex: 1; }
   padding: var(--sp-2) var(--sp-3);
   font-size: var(--font-size-sm); font-weight: 500;
   color: var(--color-text-muted);
-  background: none; border: none; border-radius: var(--radius-md);
+  background: none; border: none;
+  position: relative;
+  border-radius: var(--radius-md);
   transition: var(--transition);
 }
+.nav-link::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 50%; right: 50%;
+  height: 2px; background: var(--color-primary);
+  transition: left .2s ease, right .2s ease;
+  border-radius: 2px;
+}
 .nav-link:hover { color: var(--color-primary); background: var(--color-primary-light); }
+.nav-link:hover::after { left: var(--sp-3); right: var(--sp-3); }
 .nav-link.active { color: var(--color-primary); font-weight: 700; background: var(--color-primary-light); }
+.nav-link.active::after { left: var(--sp-3); right: var(--sp-3); }
 
 .nav-actions {
   margin-left: auto;
@@ -427,28 +458,47 @@ main { flex: 1; }
    ============================================================ */
 .hero {
   position: relative;
-  min-height: 620px;
+  min-height: 680px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  background:
-    linear-gradient(160deg, rgba(10,20,60,.82) 0%, rgba(29,78,216,.6) 60%, rgba(249,115,22,.3) 100%),
-    url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1800&q=85') center/cover no-repeat;
   color: #fff;
-  padding: var(--sp-20) 0 var(--sp-10);
+  padding: var(--sp-20) 0 var(--sp-16);
+}
+
+/* Photo background animée (Ken Burns) */
+.hero::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 0;
+  background: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1920&q=90') center/cover no-repeat;
+  animation: kenBurns 22s ease-in-out infinite alternate;
+  transform-origin: center center;
+}
+@keyframes kenBurns {
+  0%   { transform: scale(1)    translate(0, 0); }
+  33%  { transform: scale(1.06) translate(-1%, 1%); }
+  66%  { transform: scale(1.04) translate(1%, -1%); }
+  100% { transform: scale(1.08) translate(-0.5%, 0.5%); }
+}
+
+/* Gradient overlay au-dessus de la photo */
+.hero-gradient-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(155deg, rgba(5,15,50,.88) 0%, rgba(29,78,216,.72) 55%, rgba(249,115,22,.4) 100%);
+  pointer-events: none;
 }
 
 /* Particules SVG overlay */
 .hero::before {
   content: '';
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; z-index: 2;
   background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Ccircle cx='40' cy='40' r='1.5' fill='%23ffffff' fill-opacity='0.04'/%3E%3C/g%3E%3C/svg%3E");
   pointer-events: none;
 }
 
 .hero-inner {
-  position: relative; z-index: 1;
+  position: relative; z-index: 3;
   display: flex; flex-direction: column; align-items: center;
   text-align: center; gap: var(--sp-6);
 }
@@ -662,16 +712,18 @@ main { flex: 1; }
 
 .trust-item {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-3);
-  padding: var(--sp-4);
+  padding: var(--sp-4); transition: var(--transition-slow);
 }
+.trust-item:hover .trust-icon { transform: scale(1.12) rotate(-5deg); box-shadow: var(--shadow-primary); }
 .trust-icon {
-  width: 52px; height: 52px;
-  background: var(--color-primary-light);
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--color-primary-light), #dbeafe);
   color: var(--color-primary);
   border-radius: var(--radius-lg);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   box-shadow: var(--shadow-sm);
+  transition: var(--transition-slow);
 }
 .trust-label { font-size: var(--font-size-sm); font-weight: 700; color: var(--color-text); }
 .trust-sub { font-size: var(--font-size-xs); color: var(--color-text-muted); }
@@ -700,8 +752,8 @@ main { flex: 1; }
   border: 1px solid var(--color-border);
 }
 .deal-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 50px rgba(29,78,216,.18), 0 4px 12px rgba(0,0,0,.08);
   border-color: var(--color-primary);
 }
 .deal-photo {
@@ -1117,16 +1169,7 @@ main { flex: 1; }
    ============================================================ */
 .results-section { padding: var(--sp-8) 0 var(--sp-16); background: var(--color-bg); }
 
-.results-topbar {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--sp-4) var(--sp-5);
-  margin-bottom: var(--sp-5);
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: var(--sp-3);
-  box-shadow: var(--shadow-sm);
-}
+/* (résultats-topbar défini dans le bloc sidebar ci-dessus) */
 .search-summary {
   display: flex; align-items: center; gap: var(--sp-3);
   font-size: var(--font-size-sm); flex-wrap: wrap; font-weight: 500;
@@ -1219,6 +1262,63 @@ main { flex: 1; }
 }
 .time-slot-label input { display: none; }
 
+/* Layout sidebar résultats — style Kayak */
+.results-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-5);
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .results-layout { grid-template-columns: 260px 1fr; }
+}
+
+.filters-sidebar {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: calc(var(--header-height) + var(--sp-4));
+  display: none;
+}
+@media (min-width: 960px) { .filters-sidebar { display: block; } }
+
+.filters-sidebar-title {
+  font-size: var(--font-size-xs); font-weight: 800;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--sp-4); padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.filter-section {
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.filter-section:last-child { border-bottom: none; }
+
+.results-main { min-width: 0; }
+
+/* Topbar scroll to search */
+.results-topbar {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-4) var(--sp-5);
+  margin-bottom: var(--sp-5);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: var(--sp-3);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer; transition: var(--transition);
+}
+.results-topbar:hover { border-color: var(--color-primary-mid); box-shadow: var(--shadow-md); }
+.topbar-edit-hint {
+  font-size: var(--font-size-xs); color: var(--color-primary);
+  display: flex; align-items: center; gap: .3em; white-space: nowrap;
+}
+
 /* Calendrier flexible */
 .flexible-calendar {
   background: linear-gradient(135deg, #eff6ff, var(--color-surface));
@@ -1265,11 +1365,28 @@ main { flex: 1; }
   box-shadow: var(--shadow-sm);
   transition: var(--transition-slow);
   display: flex; flex-direction: column;
+  position: relative;
+}
+.flight-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-primary-mid));
+  border-radius: 4px 0 0 4px;
+  opacity: 0; transition: opacity .25s ease;
 }
 .flight-card:hover {
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 8px 32px rgba(29,78,216,.15), 0 2px 8px rgba(0,0,0,.06);
   border-color: var(--color-primary);
   transform: translateY(-3px);
+}
+.flight-card:hover::before { opacity: 1; }
+.flight-card--best {
+  border-color: #16a34a;
+  background: linear-gradient(135deg, #f0fdf4 0%, #fff 30%);
+}
+.flight-card--best::before {
+  background: linear-gradient(180deg, #16a34a, #22c55e);
+  opacity: 1;
 }
 .flight-card--unavailable { opacity: .6; }
 
@@ -1294,10 +1411,26 @@ main { flex: 1; }
   }
 }
 
+.airline-logo {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  background: var(--color-primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .6rem; font-weight: 900; text-align: center; line-height: 1.1;
+  overflow: hidden; flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+  letter-spacing: -.02em;
+}
 .airline-badge {
   font-weight: 800; font-size: var(--font-size-xs);
   color: var(--color-primary);
   letter-spacing: -.01em;
+}
+.flight-best-badge {
+  display: inline-flex; align-items: center; gap: .3em;
+  background: #dcfce7; color: #15803d;
+  font-size: .68rem; font-weight: 700;
+  padding: .2rem .55rem; border-radius: var(--radius-full);
+  margin-top: 4px;
 }
 .flight-number {
   font-family: 'Courier New', monospace; font-size: var(--font-size-xs);
@@ -1321,7 +1454,7 @@ main { flex: 1; }
 }
 .flight-endpoint { text-align: center; min-width: 72px; }
 .flight-time {
-  font-size: var(--font-size-2xl); font-weight: 900;
+  font-size: 1.5rem; font-weight: 900;
   line-height: 1; letter-spacing: -.04em; color: var(--color-text);
 }
 .flight-city { font-size: var(--font-size-xs); color: var(--color-text-muted); font-weight: 500; margin-top: 2px; }
@@ -1368,15 +1501,18 @@ main { flex: 1; }
   .flight-footer {
     flex-direction: column; justify-content: center; align-items: flex-end;
     padding: var(--sp-5) var(--sp-5); border-top: none; border-left: 1px solid var(--color-border);
-    min-width: 160px; background: linear-gradient(160deg, #f8fafc, #eff6ff);
+    min-width: 180px; background: linear-gradient(160deg, #f8fafc, #eff6ff);
+    text-align: right;
   }
 }
 
 .flight-price {
-  font-size: var(--font-size-3xl); font-weight: 900;
+  font-size: 1.9rem; font-weight: 900;
   color: var(--color-primary); line-height: 1;
   letter-spacing: -.04em;
 }
+.flight-price-per { font-size: .78rem; font-weight: 400; color: var(--color-text-muted); display: block; margin-top: 2px; }
+.flight-price-total { font-size: .82rem; color: var(--color-text-muted); margin-top: 2px; }
 .seats-warning {
   display: flex; align-items: center; gap: 4px;
   font-size: var(--font-size-xs); font-weight: 700;
@@ -1729,6 +1865,94 @@ main { flex: 1; }
 .legal-content h2 { font-size: var(--font-size-2xl); margin-bottom: var(--sp-6); }
 .legal-content h3 { font-size: var(--font-size-lg); margin: var(--sp-6) 0 var(--sp-3); }
 .legal-content p { font-size: var(--font-size-sm); color: var(--color-text-muted); line-height: 1.9; margin-bottom: var(--sp-3); }
+
+/* ============================================================
+   28b. AMÉLIORATIONS PREMIUM — inspirées Google Flights / Skyscanner
+   ============================================================ */
+
+/* Pulse subtil sur le meilleur vol pour attirer l'oeil */
+@keyframes bestPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,.25), var(--shadow-sm); }
+  50%       { box-shadow: 0 0 0 6px rgba(22,163,74,.0), var(--shadow-md); }
+}
+.flight-card--best {
+  animation: bestPulse 3s ease-in-out 1s 2;
+}
+
+/* Transition d'entrée des flight-cards (stagger en JS via style inline) */
+.flight-card {
+  animation: cardFadeIn .35s ease both;
+}
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Search card glass amélioré */
+.search-hero-card {
+  position: relative;
+  overflow: visible;
+}
+.search-hero-card::before {
+  content: '';
+  position: absolute; inset: -2px;
+  border-radius: calc(var(--radius-2xl) + 2px);
+  background: linear-gradient(135deg, rgba(255,255,255,.4), rgba(255,255,255,.1));
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Badge "Offre limitée" sur les vols peu remplis */
+.seats-warning {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--font-size-xs); font-weight: 700;
+  color: #b45309; background: #fef3c7;
+  padding: .2rem .55rem; border-radius: var(--radius-full);
+  border: 1px solid #fcd34d;
+  animation: urgencyPulse 1.5s ease-in-out infinite;
+}
+@keyframes urgencyPulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .75; }
+}
+
+/* Amélioration des pills compagnie dans sidebar filtre */
+.airline-pill {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs); font-weight: 600;
+  cursor: pointer; transition: var(--transition); user-select: none;
+  background: var(--color-surface);
+}
+.airline-pill:has(input:checked) {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary); color: var(--color-primary);
+}
+.airline-pill input { display: none; }
+
+/* Topbar éditée — gradient subtil + icone clic */
+.results-topbar::after {
+  content: '\f304'; /* fa-pen */
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: .7rem;
+  color: var(--color-primary);
+  opacity: 0;
+  transition: opacity .2s;
+  margin-left: auto;
+}
+.results-topbar:hover::after { opacity: 1; }
+
+/* Numéro de vol monospace stylé */
+.flight-number {
+  font-family: 'Courier New', monospace; font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  background: var(--color-bg-alt); padding: .15rem .5rem;
+  border-radius: var(--radius-sm);
+  letter-spacing: .05em;
+}
 
 /* ============================================================
    28. RESPONSIVE GLOBAL

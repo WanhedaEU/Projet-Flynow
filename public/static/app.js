@@ -1445,56 +1445,98 @@ function renderFlights(flights) {
   const cabinClass = State.searchParams.cabin_class || 'economy';
   const passengers = parseInt(State.searchParams.passengers || '1', 10);
 
-  list.innerHTML = flights.map(f => {
+  // Trouver le prix minimum pour marquer le meilleur vol
+  const prices = flights.map(f => cabinClass === 'business' ? f.price_business : f.price_economy).filter(Boolean);
+  const minPrice = prices.length ? Math.min(...prices) : null;
+
+  list.innerHTML = flights.map((f, idx) => {
     const price    = cabinClass === 'business' ? f.price_business : f.price_economy;
     const total    = price * passengers;
     const seatsRem = cabinClass === 'business' ? f.seats_business_remaining : f.seats_economy_remaining;
     const lowSeats = seatsRem !== undefined && seatsRem <= 5;
     const seatsOk  = seatsRem === undefined || seatsRem >= passengers;
+    const isBest   = minPrice !== null && price === minPrice && seatsOk;
+
+    // Initiales compagnie aérienne pour le logo (ex: "Air France" → "AF")
+    const airlineInitials = (f.airline || '')
+      .split(' ')
+      .map(w => w[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 3);
+
+    // Couleur distinctive par compagnie (hash simple)
+    const airlineColors = [
+      '#1d4ed8','#0ea5e9','#7c3aed','#dc2626','#16a34a',
+      '#d97706','#db2777','#0891b2','#65a30d','#9333ea'
+    ];
+    const colorIdx = (f.airline || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % airlineColors.length;
+    const airlineColor = airlineColors[colorIdx];
 
     return `
-    <article class="flight-card${!seatsOk ? ' flight-card--unavailable' : ''}" role="listitem"
+    <article class="flight-card${isBest ? ' flight-card--best' : ''}${!seatsOk ? ' flight-card--unavailable' : ''}"
+             role="listitem"
+             style="animation-delay:${idx * 60}ms;"
              aria-label="Vol ${esc(f.flight_number)} de ${esc(f.origin_name)} vers ${esc(f.destination_name)}">
+
+      <!-- Bandeau compagnie -->
       <div class="flight-airline">
-        <span class="airline-badge">${esc(f.airline)}</span>
-        <span class="flight-number">${esc(f.flight_number)}</span>
-        ${f.aircraft ? `<span class="flight-aircraft" style="color:var(--color-text-muted);font-size:.85rem;margin-left:.5rem;">${esc(f.aircraft)}</span>` : ''}
-      </div>
-
-      <div class="flight-route">
-        <div class="flight-endpoint">
-          <div class="flight-time">${formatTime(f.departure_at)}</div>
-          <div class="flight-city">${esc(f.origin_name)}</div>
-          <div class="flight-code">${esc(f.origin_code)}</div>
+        <div class="airline-logo" style="background:${airlineColor};" title="${esc(f.airline)}">
+          ${esc(airlineInitials)}
         </div>
-
-        <div class="flight-middle">
-          <div class="flight-duration">${formatDuration(f.duration_min)}</div>
-          <div class="flight-line" aria-hidden="true">
-            <div class="flight-line-track"></div>
-            <i class="fas fa-plane flight-line-icon"></i>
-          </div>
-          <div class="flight-direct">Direct</div>
-        </div>
-
-        <div class="flight-endpoint">
-          <div class="flight-time">${formatTime(f.arrival_at)}</div>
-          <div class="flight-city">${esc(f.destination_name)}</div>
-          <div class="flight-code">${esc(f.destination_code)}</div>
-        </div>
-      </div>
-
-      <div class="flight-footer">
         <div>
-          <div class="flight-price">${formatPrice(price)}<span style="font-size:.8rem;font-weight:400;"> /pers.</span></div>
-          ${passengers > 1 ? `<div style="font-size:.85rem;color:var(--color-text-muted);">Total : ${formatPrice(total)}</div>` : ''}
-          ${lowSeats ? `<div class="seats-warning" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> Plus que ${seatsRem} siège${seatsRem > 1 ? 's' : ''} !</div>` : ''}
+          <div class="airline-badge">${esc(f.airline)}</div>
+          <div class="flight-number">${esc(f.flight_number)}</div>
+          ${isBest ? '<div class="flight-best-badge"><i class="fas fa-star" aria-hidden="true"></i> Meilleur prix</div>' : ''}
         </div>
-        <button class="btn btn-primary"
+      </div>
+
+      <!-- Zone route principale -->
+      <div class="flight-main-area">
+        <div class="flight-route">
+          <div class="flight-endpoint">
+            <div class="flight-time">${formatTime(f.departure_at)}</div>
+            <div class="flight-city">${esc(f.origin_name)}</div>
+            <div class="flight-code">${esc(f.origin_code)}</div>
+          </div>
+
+          <div class="flight-middle">
+            <div class="flight-duration">${formatDuration(f.duration_min)}</div>
+            <div class="flight-line" aria-hidden="true">
+              <div class="flight-line-track"></div>
+              <i class="fas fa-plane flight-line-icon"></i>
+            </div>
+            <div class="flight-direct"><i class="fas fa-check" style="font-size:.6rem;"></i> Direct</div>
+          </div>
+
+          <div class="flight-endpoint">
+            <div class="flight-time">${formatTime(f.arrival_at)}</div>
+            <div class="flight-city">${esc(f.destination_name)}</div>
+            <div class="flight-code">${esc(f.destination_code)}</div>
+          </div>
+        </div>
+
+        ${f.aircraft ? `
+        <div style="font-size:.75rem;color:var(--color-text-light);display:flex;align-items:center;gap:.4rem;">
+          <i class="fas fa-plane-departure" aria-hidden="true"></i>
+          ${esc(f.aircraft)}
+        </div>` : ''}
+      </div>
+
+      <!-- Footer prix + CTA -->
+      <div class="flight-footer">
+        <div class="flight-price">${formatPrice(price)}</div>
+        <div class="flight-price-per">par personne · ${cabinClass === 'business' ? 'Business' : 'Économique'}</div>
+        ${passengers > 1 ? `<div class="flight-price-total">Total ${passengers} pax : <strong>${formatPrice(total)}</strong></div>` : ''}
+        ${lowSeats ? `<div class="seats-warning" role="alert"><i class="fas fa-fire" aria-hidden="true"></i> Seulement ${seatsRem} place${seatsRem > 1 ? 's' : ''} !</div>` : ''}
+        <button class="btn ${isBest ? 'btn-success' : 'btn-primary'}"
+                style="margin-top:.5rem;width:100%;"
                 ${!seatsOk ? 'disabled aria-disabled="true"' : ''}
                 onclick='openBooking(${JSON.stringify(f)})'
                 aria-label="Réserver le vol ${esc(f.flight_number)} pour ${formatPrice(price)} par personne">
-          ${seatsOk ? '<i class="fas fa-ticket-alt" aria-hidden="true"></i> Réserver' : '<i class="fas fa-ban" aria-hidden="true"></i> Complet'}
+          ${seatsOk
+            ? `<i class="fas fa-ticket-alt" aria-hidden="true"></i> ${isBest ? 'Réserver — Meilleure offre' : 'Réserver'}`
+            : '<i class="fas fa-ban" aria-hidden="true"></i> Complet'}
         </button>
       </div>
     </article>
@@ -1939,8 +1981,39 @@ async function init() {
   // Scroll-reveal global
   initScrollReveal();
 
+  // Header scroll-aware (ombre au scroll)
+  initScrollHeader();
+
   // Gestion URL hash
   handleUrlHash();
+}
+
+/* ============================================================
+   20. SCROLL HEADER — ombre progressive au scroll
+   ============================================================ */
+function initScrollHeader() {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+
+  let ticking = false;
+  const onScroll = () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const scrolled = window.scrollY > 10;
+        header.classList.toggle('scrolled', scrolled);
+        ticking = false;
+      });
+      ticking = true;
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Topbar résultats cliquable → retour formulaire recherche
+  document.addEventListener('click', e => {
+    const topbar = e.target.closest('#results-topbar');
+    if (topbar) showSection('search');
+  });
 }
 
 /* Gère les liens directs (#search, #bookings…) */

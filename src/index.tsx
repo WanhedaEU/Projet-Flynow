@@ -188,6 +188,8 @@ app.get('*', (c) => {
 
     <!-- HERO — photo de fond + formulaire intégré -->
     <section class="hero" aria-labelledby="hero-title">
+      <!-- Overlay gradient au-dessus de l'animation Ken Burns -->
+      <div class="hero-gradient-overlay" aria-hidden="true"></div>
       <div class="container">
         <div class="hero-inner">
 
@@ -711,10 +713,13 @@ app.get('*', (c) => {
   <section id="section-results" class="results-section" style="display:none;" aria-labelledby="results-title">
     <div class="container">
 
-      <!-- Topbar résumé -->
-      <div class="results-topbar" id="results-topbar" style="display:none;">
+      <!-- Topbar résumé (cliquable → retour search) -->
+      <div class="results-topbar" id="results-topbar" style="display:none;" role="button" tabindex="0" aria-label="Modifier la recherche" id="btn-topbar-edit">
         <div class="search-summary" id="search-summary"></div>
-        <div class="results-count" id="results-count"></div>
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <div class="results-count" id="results-count"></div>
+          <span class="topbar-edit-hint"><i class="fas fa-pencil-alt" aria-hidden="true"></i> Modifier</span>
+        </div>
       </div>
 
       <!-- Calendrier flexible -->
@@ -726,93 +731,127 @@ app.get('*', (c) => {
         <div class="calendar-days" id="calendar-days" role="listbox" aria-label="Dates disponibles"></div>
       </div>
 
-      <!-- Contrôles filtres + tri -->
-      <div class="results-controls">
-        <div class="controls-left">
-          <button class="btn btn-outline btn-sm" id="btn-toggle-filters" aria-expanded="false" aria-controls="filters-panel">
-            <i class="fas fa-sliders-h" aria-hidden="true"></i>
-            Filtres
-            <span class="active-filters-badge" id="active-filters-count"></span>
-          </button>
-          <button class="btn btn-ghost btn-sm" id="btn-reset-filters" style="display:none;">
-            <i class="fas fa-times" aria-hidden="true"></i> Réinitialiser
-          </button>
-          <button class="btn btn-outline btn-sm" id="btn-back-search">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> Nouvelle recherche
-          </button>
-        </div>
-        <div class="controls-right">
-          <label for="sort-select" class="sr-only">Trier les résultats</label>
-          <select id="sort-select" class="sort-select" aria-label="Trier les résultats">
-            <option value="price_asc">Prix croissant</option>
-            <option value="price_desc">Prix décroissant</option>
-            <option value="duration_asc">Durée (+ court)</option>
-            <option value="departure_asc">Départ (+ tôt)</option>
-            <option value="departure_desc">Départ (+ tard)</option>
-          </select>
-        </div>
-      </div>
+      <!-- Layout 2 colonnes : sidebar filtres + liste vols -->
+      <div class="results-layout">
 
-      <!-- Panneau filtres -->
-      <div class="filters-panel" id="filters-panel" role="region" aria-label="Filtres de recherche">
-        <div class="filters-grid">
+        <!-- ── SIDEBAR FILTRES (desktop) ─────────────────── -->
+        <aside class="filters-sidebar" id="filters-sidebar" aria-label="Filtres de recherche">
+          <div class="filters-sidebar-title">
+            <span><i class="fas fa-sliders-h" style="margin-right:.4em;" aria-hidden="true"></i>Filtres</span>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-filters-inner" style="font-size:.7rem;padding:.2rem .5rem;">
+              Réinitialiser
+            </button>
+          </div>
+
+          <!-- Tri -->
+          <div class="filter-section">
+            <div class="filter-group-title"><i class="fas fa-sort" aria-hidden="true"></i> Trier par</div>
+            <label for="sort-select" class="sr-only">Trier les résultats</label>
+            <select id="sort-select" class="form-input form-select" style="font-size:.85rem;padding:.5rem .75rem .5rem 1rem;" aria-label="Trier les résultats">
+              <option value="price_asc">💰 Prix croissant</option>
+              <option value="price_desc">Prix décroissant</option>
+              <option value="duration_asc">⏱ Durée (+ court)</option>
+              <option value="departure_asc">🌅 Départ (+ tôt)</option>
+              <option value="departure_desc">🌙 Départ (+ tard)</option>
+            </select>
+          </div>
+
           <!-- Prix -->
-          <div>
-            <div class="filter-group-title"><i class="fas fa-euro-sign" aria-hidden="true"></i> Prix max</div>
+          <div class="filter-section">
+            <div class="filter-group-title"><i class="fas fa-euro-sign" aria-hidden="true"></i> Prix max (par pers.)</div>
             <input type="range" id="filter-price-max" class="range-slider" min="0" max="2000" value="2000"
                    aria-label="Prix maximum" aria-valuenow="2000" aria-valuemin="0" aria-valuemax="2000" />
             <div class="range-value" id="range-price-max-label">2 000 €</div>
           </div>
+
           <!-- Durée -->
-          <div>
+          <div class="filter-section">
             <div class="filter-group-title"><i class="fas fa-clock" aria-hidden="true"></i> Durée max</div>
             <input type="range" id="filter-duration-max" class="range-slider" min="30" max="900" value="900"
                    aria-label="Durée maximum" aria-valuenow="900" aria-valuemin="30" aria-valuemax="900" />
             <div class="range-value" id="range-duration-max-label">15h00</div>
           </div>
+
           <!-- Horaires -->
-          <div>
+          <div class="filter-section">
             <div class="filter-group-title"><i class="fas fa-sun" aria-hidden="true"></i> Horaire de départ</div>
-            <div class="time-slots" role="group" aria-label="Créneaux horaires">
-              <label class="time-slot-label">
-                <input type="checkbox" class="time-slot-cb" value="morning" checked />
-                🌅 Matin (6h–12h)
+            <div class="time-slots" role="group" aria-label="Créneaux horaires" style="flex-direction:column;gap:.4rem;">
+              <label class="time-slot-label" style="border-radius:var(--radius-md);">
+                <input type="checkbox" class="time-slot-cb" value="morning" checked /> 🌅 Matin (6h–12h)
               </label>
-              <label class="time-slot-label">
-                <input type="checkbox" class="time-slot-cb" value="afternoon" checked />
-                ☀️ Après-midi (12h–18h)
+              <label class="time-slot-label" style="border-radius:var(--radius-md);">
+                <input type="checkbox" class="time-slot-cb" value="afternoon" checked /> ☀️ Après-midi (12h–18h)
               </label>
-              <label class="time-slot-label">
-                <input type="checkbox" class="time-slot-cb" value="evening" checked />
-                🌆 Soir (18h–24h)
+              <label class="time-slot-label" style="border-radius:var(--radius-md);">
+                <input type="checkbox" class="time-slot-cb" value="evening" checked /> 🌆 Soir (18h–24h)
               </label>
-              <label class="time-slot-label">
-                <input type="checkbox" class="time-slot-cb" value="night" checked />
-                🌙 Nuit (0h–6h)
+              <label class="time-slot-label" style="border-radius:var(--radius-md);">
+                <input type="checkbox" class="time-slot-cb" value="night" checked /> 🌙 Nuit (0h–6h)
               </label>
             </div>
           </div>
+
           <!-- Compagnie -->
-          <div>
+          <div class="filter-section">
             <div class="filter-group-title"><i class="fas fa-plane" aria-hidden="true"></i> Compagnie</div>
-            <div class="input-with-icon">
-              <i class="fas fa-building input-icon" aria-hidden="true"></i>
-              <select id="filter-airline" class="form-input form-select" aria-label="Filtrer par compagnie">
-                <option value="">Toutes les compagnies</option>
-              </select>
+            <select id="filter-airline" class="form-input form-select" style="font-size:.85rem;padding:.5rem .75rem .5rem 1rem;" aria-label="Filtrer par compagnie">
+              <option value="">Toutes les compagnies</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- ── COLONNE PRINCIPALE ─────────────────────────── -->
+        <div class="results-main">
+
+          <!-- Contrôles mobile (filtres + tri) -->
+          <div class="results-controls">
+            <div class="controls-left">
+              <button class="btn btn-outline btn-sm" id="btn-toggle-filters" aria-expanded="false" aria-controls="filters-panel">
+                <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                Filtres
+                <span class="active-filters-badge" id="active-filters-count" style="display:none;background:var(--color-accent);color:#fff;padding:.1rem .4rem;border-radius:99px;font-size:.7rem;margin-left:.2rem;"></span>
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btn-reset-filters" style="display:none;">
+                <i class="fas fa-times" aria-hidden="true"></i> Réinitialiser
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btn-back-search">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Nouvelle recherche
+              </button>
             </div>
           </div>
-        </div>
-        <div style="text-align:right;margin-top:1rem;">
-          <button class="btn btn-ghost btn-sm" id="btn-reset-filters-inner">
-            <i class="fas fa-undo" aria-hidden="true"></i> Réinitialiser les filtres
-          </button>
-        </div>
-      </div>
 
-      <!-- Liste des vols -->
-      <div id="flights-list" class="flights-list" role="list" aria-live="polite" aria-label="Résultats de recherche"></div>
+          <!-- Panneau filtres mobile (collapse) -->
+          <div class="filters-panel" id="filters-panel" role="region" aria-label="Filtres (mobile)">
+            <div class="filters-grid">
+              <div>
+                <div class="filter-group-title"><i class="fas fa-euro-sign" aria-hidden="true"></i> Prix max</div>
+                <input type="range" id="filter-price-max-m" class="range-slider" min="0" max="2000" value="2000" aria-label="Prix max mobile" />
+                <div class="range-value" id="range-price-max-label-m">2 000 €</div>
+              </div>
+              <div>
+                <div class="filter-group-title"><i class="fas fa-clock" aria-hidden="true"></i> Durée max</div>
+                <input type="range" id="filter-duration-max-m" class="range-slider" min="30" max="900" value="900" aria-label="Durée max mobile" />
+                <div class="range-value" id="range-duration-max-label-m">15h00</div>
+              </div>
+              <div>
+                <div class="filter-group-title"><i class="fas fa-plane" aria-hidden="true"></i> Compagnie</div>
+                <select id="filter-airline-m" class="form-input form-select" aria-label="Compagnie mobile">
+                  <option value="">Toutes</option>
+                </select>
+              </div>
+            </div>
+            <div style="text-align:right;margin-top:1rem;">
+              <button class="btn btn-ghost btn-sm" id="btn-reset-filters-inner">
+                <i class="fas fa-undo" aria-hidden="true"></i> Réinitialiser
+              </button>
+            </div>
+          </div>
 
+          <!-- Liste des vols -->
+          <div id="flights-list" class="flights-list" role="list" aria-live="polite" aria-label="Résultats de recherche"></div>
+        </div>
+
+      </div><!-- /results-layout -->
     </div>
   </section>
 
