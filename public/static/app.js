@@ -591,18 +591,56 @@ function quickSearch(origin, dest) {
 
 /* ---- Destinations populaires ---- */
 const DEST_PHOTOS = {
-  NCE: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=600&q=80',
-  LHR: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80',
-  JFK: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&q=80',
-  BCN: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&q=80',
-  MAD: 'https://images.unsplash.com/photo-1543783207-ec64e4d95325?w=600&q=80',
-  FCO: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80',
-  LIS: 'https://images.unsplash.com/photo-1513735492246-483525079686?w=600&q=80',
-  AMS: 'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=600&q=80',
-  RAK: 'https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=600&q=80',
-  DXB: 'https://images.unsplash.com/photo-1583447778517-2b5c1e8e9c14?w=600&q=80',
-  NRT: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80',
-  ORY: 'https://images.unsplash.com/photo-1431274172761-fca41d930114?w=600&q=80',
+  // France
+  CDG: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80', // Paris Tour Eiffel
+  ORY: 'https://images.unsplash.com/photo-1431274172761-fca41d930114?w=600&q=80', // Paris vue aérienne
+  NCE: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=600&q=80', // Nice Promenade
+  LYS: 'https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=600&q=80', // Lyon vieux quartier
+  MRS: 'https://images.unsplash.com/photo-1580968953330-0b0a62b7b540?w=600&q=80', // Marseille port
+
+  // Royaume-Uni
+  LHR: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80', // Londres Tower Bridge
+  LGW: 'https://images.unsplash.com/photo-1543832923-44667a44c804?w=600&q=80', // Londres Big Ben
+  STN: 'https://images.unsplash.com/photo-1529655683826-aba9b3e77383?w=600&q=80', // Londres skyline
+
+  // Espagne
+  BCN: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&q=80', // Barcelone Sagrada
+  MAD: 'https://images.unsplash.com/photo-1543783207-ec64e4d95325?w=600&q=80', // Madrid
+
+  // Italie
+  FCO: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80', // Rome Colisée
+  CIA: 'https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=600&q=80', // Rome vue panoramique
+  MXP: 'https://images.unsplash.com/photo-1520350197969-e0d5bb3ccc3a?w=600&q=80', // Milan cathédrale
+
+  // Portugal
+  LIS: 'https://images.unsplash.com/photo-1513735492246-483525079686?w=600&q=80', // Lisbonne
+
+  // Pays-Bas
+  AMS: 'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=600&q=80', // Amsterdam canaux
+
+  // Maroc
+  RAK: 'https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=600&q=80', // Marrakech
+  CMN: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=600&q=80', // Casablanca
+
+  // Émirats / Moyen-Orient
+  DXB: 'https://images.unsplash.com/photo-1545579133-99bb5ab189bd?w=600&q=80', // Dubaï skyline
+  DOH: 'https://images.unsplash.com/photo-1577948000111-9c970dfe3743?w=600&q=80', // Doha
+
+  // Asie
+  NRT: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80', // Tokyo
+  BKK: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=600&q=80', // Bangkok
+  SIN: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=600&q=80', // Singapour
+
+  // Amériques
+  JFK: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&q=80', // New York
+  LAX: 'https://images.unsplash.com/photo-1534190760961-74e8c1c5c3da?w=600&q=80', // Los Angeles
+  MIA: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80', // Miami beach
+
+  // Autres Europe
+  FRA: 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=600&q=80', // Francfort
+  ATH: 'https://images.unsplash.com/photo-1555993539-1732b0258235?w=600&q=80', // Athènes
+  VIE: 'https://images.unsplash.com/photo-1516550893923-42d28e5677af?w=600&q=80', // Vienne
+  ZRH: 'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?w=600&q=80', // Zurich
 };
 
 async function loadDestinations() {
