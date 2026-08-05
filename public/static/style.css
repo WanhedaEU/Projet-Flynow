@@ -467,25 +467,31 @@ main { flex: 1; }
   padding: var(--sp-20) 0 var(--sp-16);
 }
 
-/* Wrapper Ken Burns — isole l'overflow UNIQUEMENT pour la photo */
+/* Wrapper Ken Burns — clip isolé pour la photo */
 .hero-bg {
   position: absolute; inset: 0; z-index: 0;
-  overflow: hidden;         /* clip ici, pas sur .hero */
+  overflow: hidden;
   pointer-events: none;
 }
+
+/*
+  Ken Burns technique correcte :
+  - JAMAIS de translate (sortirait du clip)
+  - Uniquement scale + changement de transform-origin entre keyframes
+  - inset: 0 suffit car scale(1.08) max, jamais de translate
+*/
 .hero-bg-img {
-  position: absolute; inset: -5%; /* marge pour que le scale ne révèle pas de bords blancs */
+  position: absolute; inset: 0;
   background: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1920&q=90') center/cover no-repeat;
-  animation: kenBurns 24s ease-in-out infinite alternate;
-  transform-origin: center center;
+  animation: kenBurns 20s ease-in-out infinite alternate;
   will-change: transform;
 }
+
 @keyframes kenBurns {
-  0%   { transform: scale(1)     translate(0,    0);    }
-  25%  { transform: scale(1.05)  translate(-1%,  .8%);  }
-  50%  { transform: scale(1.08)  translate(.5%,  -1%);  }
-  75%  { transform: scale(1.04)  translate(1%,   .5%);  }
-  100% { transform: scale(1.06)  translate(-.5%, 1%);   }
+  0%   { transform: scale(1.0);  transform-origin: 50% 50%; }
+  33%  { transform: scale(1.06); transform-origin: 55% 45%; }
+  66%  { transform: scale(1.10); transform-origin: 45% 55%; }
+  100% { transform: scale(1.06); transform-origin: 52% 48%; }
 }
 
 /* Gradient overlay au-dessus de la photo */
