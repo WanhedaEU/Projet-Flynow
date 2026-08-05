@@ -492,51 +492,115 @@ function setFieldError(id, msg) {
 function initHome() {
   loadDeals();
   loadDestinations();
+  loadHeroStats();
   initScrollReveal();
 }
 
-/* ---- Offres du moment (statiques) ---- */
-const DEALS = [
-  { from: 'Paris', to: 'Barcelone', code: 'BCN', price: 89,  img: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&q=80', countdown: 3 },
-  { from: 'Paris', to: 'Marrakech', code: 'RAK', price: 129, img: 'https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=600&q=80', countdown: 7 },
-  { from: 'Paris', to: 'Londres',   code: 'LHR', price: 59,  img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80', countdown: 1 },
-  { from: 'Paris', to: 'Rome',      code: 'FCO', price: 99,  img: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80', countdown: 5 },
-  { from: 'Paris', to: 'Amsterdam', code: 'AMS', price: 79,  img: 'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=600&q=80', countdown: 2 },
-  { from: 'Paris', to: 'Lisbonne',  code: 'LIS', price: 119, img: 'https://images.unsplash.com/photo-1513735492246-483525079686?w=600&q=80', countdown: 4 },
-];
+/* Compteurs animés dans le hero (stats live depuis API) */
+async function loadHeroStats() {
+  try {
+    const data = await api('/api/flights/destinations/all');
+    const destCount  = data.count || 17;
+    const flightCount = data.destinations?.reduce((a, d) => a + (d.flight_count || 0), 0) || 38;
+    const airlineSet = new Set();
+    // On anime les chiffres
+    animateCounter('stat-flights',  flightCount, 1200);
+    animateCounter('stat-destinations', destCount, 1000);
+    // Compagnies depuis les vols
+    const minPrice = Math.min(...(data.destinations || []).map(d => d.min_price_economy).filter(Boolean));
+    const el = document.getElementById('stat-min-price');
+    if (el && minPrice) {
+      setTimeout(() => {
+        el.textContent = formatPrice(minPrice);
+        el.closest('.hero-stat-value')?.classList.add('stat-updated');
+      }, 600);
+    }
+  } catch { /* silencieux */ }
+}
 
-function loadDeals() {
+function animateCounter(id, target, duration = 1000) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = 0;
+  const startTime = performance.now();
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Easing out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(start + (target - start) * eased) + (el.dataset.suffix || '');
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---- Offres du moment — alimentées par l'API destinations/all ---- */
+async function loadDeals() {
   const grid = document.getElementById('deals-grid');
   if (!grid) return;
 
-  const shown = DEALS.slice(0, 3);
-  grid.innerHTML = shown.map(d => `
+  // Données de fallback enrichies
+  const FALLBACK_DEALS = [
+    { from: 'Paris', fromCode: 'CDG', to: 'Barcelone', code: 'BCN', price: 24.99, countdown: 3,
+      img: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&q=80', emoji: '🇪🇸', tag: 'Populaire' },
+    { from: 'Paris', fromCode: 'CDG', to: 'Marrakech', code: 'RAK', price: 49.99, countdown: 7,
+      img: 'https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=600&q=80', emoji: '🇲🇦', tag: 'Exotique' },
+    { from: 'Paris', fromCode: 'CDG', to: 'Londres',   code: 'LHR', price: 59,    countdown: 1,
+      img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80', emoji: '🇬🇧', tag: 'Flash' },
+  ];
+
+  let deals = FALLBACK_DEALS;
+
+  // Tenter de charger les vraies données depuis l'API
+  try {
+    const data = await api('/api/flights/destinations/all');
+    const destinations = (data.destinations || []).slice(0, 3);
+    if (destinations.length >= 2) {
+      deals = destinations.map(d => ({
+        from: 'Paris', fromCode: 'CDG',
+        to: d.city || d.code,
+        code: d.code,
+        price: d.min_price_economy,
+        countdown: 2 + Math.floor(Math.random() * 8),
+        img: DEST_PHOTOS[d.code] || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=80',
+        emoji: d.emoji || '✈️',
+        tag: d.min_price_economy < 50 ? '🔥 Prix cassé' : d.flight_count > 3 ? 'Populaire' : 'Disponible',
+      }));
+    }
+  } catch { /* Utiliser fallback */ }
+
+  const shown = deals.slice(0, 3);
+  grid.innerHTML = shown.map(d => {
+    const saving = Math.round(d.price * 0.3 + 20); // prix barré simulé
+    const originalPrice = Math.round(d.price + saving);
+    return `
     <article class="deal-card" role="article" aria-label="Offre ${esc(d.from)} vers ${esc(d.to)}">
-      <div class="deal-photo" style="background-image:url('${d.img}');background-size:cover;background-position:center;" role="img" aria-label="Photo de ${esc(d.to)}">
+      <div class="deal-photo" style="background-image:url('${d.img}');" role="img" aria-label="Photo de ${esc(d.to)}">
         <div class="deal-badge">
-          <i class="fas fa-bolt" aria-hidden="true"></i> Offre flash
+          <i class="fas fa-bolt" aria-hidden="true"></i> ${esc(d.tag || 'Offre flash')}
         </div>
+        <div class="deal-savings">-${Math.round(saving / originalPrice * 100)}%</div>
       </div>
       <div class="deal-body">
         <div class="deal-route">
-          <span>${esc(d.from)}</span>
-          <i class="fas fa-long-arrow-alt-right" aria-hidden="true" style="color:var(--color-primary);margin:0 .5rem;"></i>
-          <span>${esc(d.to)}</span>
+          <span class="deal-city">${d.emoji ? d.emoji + ' ' : ''}${esc(d.to)}</span>
         </div>
-        <div class="deal-price">
-          Dès <strong>${formatPrice(d.price)}</strong>
+        <div class="deal-from">au départ de ${esc(d.from)}</div>
+        <div class="deal-price-block">
+          <div class="deal-price-old">${formatPrice(originalPrice)}</div>
+          <div class="deal-price-new">Dès <strong>${formatPrice(d.price)}</strong></div>
         </div>
-        <div class="deal-countdown" id="deal-countdown-${d.code}">
-          <i class="fas fa-clock" aria-hidden="true"></i>
+        <div class="deal-countdown-bar">
+          <i class="fas fa-fire-alt" aria-hidden="true"></i>
           <span>Expire dans <strong id="deal-timer-${d.code}">—</strong></span>
         </div>
-        <button class="btn btn-primary btn-sm w-full" style="margin-top:.75rem;"
-                onclick="quickSearch('CDG','${d.code}')">
-          Voir les vols <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        <button class="btn btn-primary btn-sm w-full deal-cta"
+                onclick="quickSearch('CDG','${esc(d.code)}')">
+          Réserver maintenant <i class="fas fa-arrow-right" aria-hidden="true"></i>
         </button>
       </div>
     </article>
-  `).join('');
+  `}).join('');
 
   // Décomptes
   shown.forEach(d => startCountdown(`deal-timer-${d.code}`, d.countdown));
@@ -1166,7 +1230,8 @@ async function handleSearch(e, source = 'hero') {
   };
   State.searchParams = params;
 
-  // UI chargement — les deux boutons search
+  // UI chargement — les deux boutons search + barre de progression
+  LoadingBar.start();
   const btns = [
     document.getElementById('btn-search'),
     document.getElementById('btn-search-sa'),
@@ -1190,11 +1255,13 @@ async function handleSearch(e, source = 'hero') {
     initSliders();
     populateAirlineFilter();
     renderFlights(State.flights);
+    LoadingBar.done();
   } catch (err) {
+    LoadingBar.fail();
     showToast('Erreur de recherche', err.message || 'Impossible de récupérer les vols.', 'error');
   } finally {
     btns.forEach(btn => {
-      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-search" aria-hidden="true"></i> Rechercher'; }
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol'; }
     });
   }
 }
@@ -1445,9 +1512,19 @@ function renderFlights(flights) {
   const cabinClass = State.searchParams.cabin_class || 'economy';
   const passengers = parseInt(State.searchParams.passengers || '1', 10);
 
-  // Trouver le prix minimum pour marquer le meilleur vol
+  // Stats globales pour les barres de prix et comparaisons
   const prices = flights.map(f => cabinClass === 'business' ? f.price_business : f.price_economy).filter(Boolean);
   const minPrice = prices.length ? Math.min(...prices) : null;
+  const maxPrice = prices.length ? Math.max(...prices) : null;
+  const priceRange = maxPrice - minPrice || 1;
+
+  // Estimation CO2 : ~0.255 kg CO2 par km passager (court-courrier moyen)
+  // Distance approx via durée de vol : vitesse croisière ≈ 800 km/h
+  function estimateCO2(durationMin) {
+    const km = (durationMin / 60) * 800;
+    const kg = Math.round(km * 0.255);
+    return kg;
+  }
 
   list.innerHTML = flights.map((f, idx) => {
     const price    = cabinClass === 'business' ? f.price_business : f.price_economy;
@@ -1457,26 +1534,29 @@ function renderFlights(flights) {
     const seatsOk  = seatsRem === undefined || seatsRem >= passengers;
     const isBest   = minPrice !== null && price === minPrice && seatsOk;
 
-    // Initiales compagnie aérienne pour le logo (ex: "Air France" → "AF")
-    const airlineInitials = (f.airline || '')
-      .split(' ')
-      .map(w => w[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 3);
+    // Barre de prix relative (0% = min, 100% = max)
+    const priceBarPct = Math.round(((price - minPrice) / priceRange) * 100);
+    const priceBarColor = isBest ? '#16a34a' : priceBarPct < 40 ? '#0ea5e9' : priceBarPct < 70 ? '#f59e0b' : '#ef4444';
 
-    // Couleur distinctive par compagnie (hash simple)
-    const airlineColors = [
-      '#1d4ed8','#0ea5e9','#7c3aed','#dc2626','#16a34a',
-      '#d97706','#db2777','#0891b2','#65a30d','#9333ea'
-    ];
+    // Initiales compagnie aérienne pour le logo
+    const airlineInitials = (f.airline || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 3);
+    const airlineColors = ['#1d4ed8','#0ea5e9','#7c3aed','#dc2626','#16a34a','#d97706','#db2777','#0891b2','#65a30d','#9333ea'];
     const colorIdx = (f.airline || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % airlineColors.length;
     const airlineColor = airlineColors[colorIdx];
+
+    // CO2
+    const co2kg = estimateCO2(f.duration_min);
+    const co2Label = co2kg < 80 ? 'Faible' : co2kg < 150 ? 'Moyen' : 'Élevé';
+    const co2Color = co2kg < 80 ? '#16a34a' : co2kg < 150 ? '#d97706' : '#dc2626';
+
+    // Heure départ categorie (matin/après-midi/soir)
+    const depHour = new Date(f.departure_at).getHours();
+    const timeLabel = depHour < 12 ? '🌅 Matin' : depHour < 18 ? '☀️ Après-midi' : '🌙 Soir';
 
     return `
     <article class="flight-card${isBest ? ' flight-card--best' : ''}${!seatsOk ? ' flight-card--unavailable' : ''}"
              role="listitem"
-             style="animation-delay:${idx * 60}ms;"
+             style="animation-delay:${idx * 55}ms;"
              aria-label="Vol ${esc(f.flight_number)} de ${esc(f.origin_name)} vers ${esc(f.destination_name)}">
 
       <!-- Bandeau compagnie -->
@@ -1484,7 +1564,7 @@ function renderFlights(flights) {
         <div class="airline-logo" style="background:${airlineColor};" title="${esc(f.airline)}">
           ${esc(airlineInitials)}
         </div>
-        <div>
+        <div style="min-width:0;flex:1;">
           <div class="airline-badge">${esc(f.airline)}</div>
           <div class="flight-number">${esc(f.flight_number)}</div>
           ${isBest ? '<div class="flight-best-badge"><i class="fas fa-star" aria-hidden="true"></i> Meilleur prix</div>' : ''}
@@ -1506,7 +1586,7 @@ function renderFlights(flights) {
               <div class="flight-line-track"></div>
               <i class="fas fa-plane flight-line-icon"></i>
             </div>
-            <div class="flight-direct"><i class="fas fa-check" style="font-size:.6rem;"></i> Direct</div>
+            <div class="flight-direct"><i class="fas fa-check-circle" style="font-size:.65rem;"></i> Direct</div>
           </div>
 
           <div class="flight-endpoint">
@@ -1516,26 +1596,34 @@ function renderFlights(flights) {
           </div>
         </div>
 
-        ${f.aircraft ? `
-        <div style="font-size:.75rem;color:var(--color-text-light);display:flex;align-items:center;gap:.4rem;">
-          <i class="fas fa-plane-departure" aria-hidden="true"></i>
-          ${esc(f.aircraft)}
-        </div>` : ''}
+        <!-- Meta infos : avion, créneau, CO2 -->
+        <div class="flight-meta-row">
+          ${f.aircraft ? `<span class="flight-meta-chip"><i class="fas fa-plane-departure"></i> ${esc(f.aircraft)}</span>` : ''}
+          <span class="flight-meta-chip">${timeLabel}</span>
+          <span class="flight-meta-chip" style="color:${co2Color};">
+            <i class="fas fa-leaf"></i> ~${co2kg} kg CO₂ · ${co2Label}
+          </span>
+        </div>
+
+        <!-- Barre de prix relative (style Skyscanner) -->
+        <div class="flight-price-bar-wrap" title="Prix relatif parmi les résultats">
+          <div class="flight-price-bar" style="width:${Math.max(8, priceBarPct)}%;background:${priceBarColor};"></div>
+        </div>
       </div>
 
       <!-- Footer prix + CTA -->
       <div class="flight-footer">
         <div class="flight-price">${formatPrice(price)}</div>
-        <div class="flight-price-per">par personne · ${cabinClass === 'business' ? 'Business' : 'Économique'}</div>
-        ${passengers > 1 ? `<div class="flight-price-total">Total ${passengers} pax : <strong>${formatPrice(total)}</strong></div>` : ''}
-        ${lowSeats ? `<div class="seats-warning" role="alert"><i class="fas fa-fire" aria-hidden="true"></i> Seulement ${seatsRem} place${seatsRem > 1 ? 's' : ''} !</div>` : ''}
+        <div class="flight-price-per">/ pers · ${cabinClass === 'business' ? 'Business' : 'Éco'}</div>
+        ${passengers > 1 ? `<div class="flight-price-total">Total : <strong>${formatPrice(total)}</strong></div>` : ''}
+        ${lowSeats ? `<div class="seats-warning" role="alert"><i class="fas fa-fire-alt" aria-hidden="true"></i> ${seatsRem} place${seatsRem > 1 ? 's' : ''} restante${seatsRem > 1 ? 's' : ''}</div>` : ''}
         <button class="btn ${isBest ? 'btn-success' : 'btn-primary'}"
-                style="margin-top:.5rem;width:100%;"
+                style="margin-top:.6rem;width:100%;"
                 ${!seatsOk ? 'disabled aria-disabled="true"' : ''}
                 onclick='openBooking(${JSON.stringify(f)})'
                 aria-label="Réserver le vol ${esc(f.flight_number)} pour ${formatPrice(price)} par personne">
           ${seatsOk
-            ? `<i class="fas fa-ticket-alt" aria-hidden="true"></i> ${isBest ? 'Réserver — Meilleure offre' : 'Réserver'}`
+            ? `<i class="fas fa-ticket-alt" aria-hidden="true"></i> ${isBest ? 'Réserver — Offre ⭐' : 'Réserver'}`
             : '<i class="fas fa-ban" aria-hidden="true"></i> Complet'}
         </button>
       </div>
@@ -1989,7 +2077,55 @@ async function init() {
 }
 
 /* ============================================================
-   20. SCROLL HEADER — ombre progressive au scroll
+   20. BARRE DE PROGRESSION GLOBALE (NProgress-like)
+   ============================================================ */
+const LoadingBar = (() => {
+  let bar = null;
+  let timer = null;
+  let pct = 0;
+
+  function getBar() {
+    if (!bar) {
+      bar = document.getElementById('loading-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'loading-bar';
+        bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0%;z-index:9999;transition:width .3s ease,opacity .4s ease;background:linear-gradient(90deg,#1d4ed8,#3b82f6,#f97316);box-shadow:0 0 8px rgba(59,130,246,.6);opacity:0;pointer-events:none;';
+        document.body.prepend(bar);
+      }
+    }
+    return bar;
+  }
+
+  return {
+    start() {
+      clearInterval(timer);
+      pct = 10;
+      const b = getBar();
+      b.style.opacity = '1';
+      b.style.width = pct + '%';
+      timer = setInterval(() => {
+        if (pct < 80) { pct += (80 - pct) * 0.12; b.style.width = pct + '%'; }
+      }, 200);
+    },
+    done() {
+      clearInterval(timer);
+      const b = getBar();
+      b.style.width = '100%';
+      setTimeout(() => { b.style.opacity = '0'; setTimeout(() => { b.style.width = '0'; pct = 0; }, 400); }, 300);
+    },
+    fail() {
+      clearInterval(timer);
+      const b = getBar();
+      b.style.background = '#dc2626';
+      b.style.width = '100%';
+      setTimeout(() => { b.style.opacity = '0'; setTimeout(() => { b.style.width = '0'; b.style.background = 'linear-gradient(90deg,#1d4ed8,#3b82f6,#f97316)'; pct = 0; }, 400); }, 500);
+    },
+  };
+})();
+
+/* ============================================================
+   21. SCROLL HEADER — ombre progressive au scroll
    ============================================================ */
 function initScrollHeader() {
   const header = document.querySelector('.site-header');

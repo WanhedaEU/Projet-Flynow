@@ -333,22 +333,22 @@ app.get('*', (c) => {
             </form>
           </div>
 
-          <!-- Stats -->
+          <!-- Stats animées (valeurs remplies en JS depuis API) -->
           <div class="hero-stats" role="list">
             <div class="hero-stat" role="listitem">
-              <div class="hero-stat-value">38+</div>
+              <div class="hero-stat-value"><span id="stat-flights">38</span><span style="font-size:.6em;opacity:.7;">+</span></div>
               <div class="hero-stat-label">Vols disponibles</div>
             </div>
             <div class="hero-stat" role="listitem">
-              <div class="hero-stat-value">10</div>
+              <div class="hero-stat-value"><span id="stat-destinations">17</span></div>
               <div class="hero-stat-label">Destinations</div>
             </div>
             <div class="hero-stat" role="listitem">
-              <div class="hero-stat-value">8</div>
-              <div class="hero-stat-label">Compagnies</div>
+              <div class="hero-stat-value"><span id="stat-min-price">Dès 20 €</span></div>
+              <div class="hero-stat-label">Prix mini</div>
             </div>
             <div class="hero-stat" role="listitem">
-              <div class="hero-stat-value">100%</div>
+              <div class="hero-stat-value">100<span style="font-size:.6em;opacity:.7;">%</span></div>
               <div class="hero-stat-label">Sécurisé</div>
             </div>
           </div>

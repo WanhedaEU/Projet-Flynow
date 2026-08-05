@@ -673,18 +673,8 @@ main { flex: 1; }
 /* ============================================================
    10. SECTION RECHERCHE (page dédiée)
    ============================================================ */
-.search-section {
-  background: linear-gradient(135deg, #0f1b40 0%, #1d4ed8 100%);
-  padding: var(--sp-10) 0 var(--sp-8);
-  position: relative;
-}
-.search-section::after {
-  content: '';
-  position: absolute; bottom: -1px; left: 0; right: 0;
-  height: 40px;
-  background: var(--color-bg);
-  clip-path: ellipse(55% 100% at 50% 100%);
-}
+/* (search-section défini dans bloc 28c ci-dessous) */
+.search-section-legacy-placeholder {}
 
 .search-section-card {
   background: rgba(255,255,255,.97);
@@ -745,27 +735,32 @@ main { flex: 1; }
   background: var(--color-surface);
   border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
   transition: var(--transition-slow);
   cursor: pointer;
   position: relative;
   border: 1px solid var(--color-border);
+  display: flex; flex-direction: column;
 }
 .deal-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 50px rgba(29,78,216,.18), 0 4px 12px rgba(0,0,0,.08);
+  transform: translateY(-10px);
+  box-shadow: 0 24px 56px rgba(29,78,216,.2), 0 6px 16px rgba(0,0,0,.1);
   border-color: var(--color-primary);
 }
 .deal-photo {
-  height: 200px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  height: 210px;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%) center/cover no-repeat;
   position: relative;
   overflow: hidden;
 }
 .deal-photo::after {
   content: '';
   position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 60%);
+  background: linear-gradient(to top, rgba(0,0,0,.65) 0%, rgba(0,0,0,.1) 60%, transparent 100%);
+  transition: background .35s ease;
+}
+.deal-card:hover .deal-photo::after {
+  background: linear-gradient(to top, rgba(0,0,0,.75) 0%, rgba(0,0,0,.2) 70%, transparent 100%);
 }
 .deal-badge {
   position: absolute; top: var(--sp-3); left: var(--sp-3);
@@ -775,12 +770,46 @@ main { flex: 1; }
   font-size: var(--font-size-xs); font-weight: 700;
   z-index: 2;
   box-shadow: var(--shadow-accent);
+  text-transform: uppercase; letter-spacing: .05em;
 }
-.deal-body { padding: var(--sp-5); }
-.deal-route {
-  font-size: var(--font-size-base); font-weight: 700; margin-bottom: var(--sp-2);
-  display: flex; align-items: center;
+.deal-savings {
+  position: absolute; top: var(--sp-3); right: var(--sp-3); z-index: 2;
+  background: #16a34a; color: #fff;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-full);
+  font-size: .7rem; font-weight: 800; letter-spacing: .03em;
 }
+.deal-body { padding: var(--sp-5); flex: 1; display: flex; flex-direction: column; gap: var(--sp-2); }
+.deal-route {}
+.deal-city {
+  font-size: var(--font-size-xl); font-weight: 800; color: var(--color-text);
+  letter-spacing: -.02em;
+}
+.deal-from {
+  font-size: var(--font-size-xs); color: var(--color-text-muted);
+}
+.deal-price-block { display: flex; align-items: baseline; gap: var(--sp-3); margin-top: var(--sp-1); }
+.deal-price-old {
+  font-size: var(--font-size-sm); color: var(--color-text-light);
+  text-decoration: line-through;
+}
+.deal-price-new {
+  font-size: var(--font-size-xl); font-weight: 800;
+  color: var(--color-primary);
+  letter-spacing: -.02em;
+}
+.deal-price-new strong { font-size: 1.5rem; }
+.deal-countdown-bar {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--font-size-xs); color: var(--color-danger); font-weight: 600;
+  background: var(--color-danger-light); padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-danger);
+}
+.deal-cta {
+  margin-top: auto;
+}
+/* legacy compat */
 .deal-price {
   font-size: var(--font-size-2xl); font-weight: 800;
   color: var(--color-primary); margin-bottom: var(--sp-3);
@@ -1353,6 +1382,30 @@ main { flex: 1; }
 .cal-price { font-size: var(--font-size-xs); font-weight: 800; color: var(--color-primary); margin-top: 4px; }
 .cal-count { font-size: .65rem; color: var(--color-text-light); margin-top: 2px; }
 .calendar-day.selected .cal-date { color: rgba(255,255,255,.8); }
+
+/* ── META CHIPS (info secondaire sur vol : avion, créneau, CO2) ── */
+.flight-meta-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2);
+  padding-top: var(--sp-2);
+}
+.flight-meta-chip {
+  display: inline-flex; align-items: center; gap: .3em;
+  font-size: .7rem; font-weight: 500; color: var(--color-text-muted);
+  background: var(--color-bg-alt); padding: .18rem .55rem;
+  border-radius: var(--radius-full); border: 1px solid var(--color-border);
+}
+
+/* ── BARRE DE PRIX RELATIVE (style Skyscanner) ───────────────── */
+.flight-price-bar-wrap {
+  height: 4px; background: var(--color-border);
+  border-radius: 4px; margin-top: var(--sp-3);
+  overflow: hidden;
+}
+.flight-price-bar {
+  height: 100%; border-radius: 4px;
+  transition: width .6s cubic-bezier(.4,0,.2,1);
+  min-width: 8%;
+}
 
 /* ── FLIGHT CARDS premium ───────────────────────────────────── */
 .flights-list { display: flex; flex-direction: column; gap: var(--sp-4); }
@@ -1952,6 +2005,147 @@ main { flex: 1; }
   background: var(--color-bg-alt); padding: .15rem .5rem;
   border-radius: var(--radius-sm);
   letter-spacing: .05em;
+}
+
+/* ============================================================
+   28c. SECTION SEARCH — amélioration visuelle
+   ============================================================ */
+.search-section {
+  background: linear-gradient(145deg, #0f172a 0%, #1e3a5f 50%, #1d4ed8 100%);
+  padding: var(--sp-16) 0;
+  position: relative;
+  overflow: hidden;
+}
+.search-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Ccircle cx='30' cy='30' r='1' fill='%23ffffff' fill-opacity='0.06'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ── FEATURE CARDS — numérotées + icône colorée ─────────────── */
+.feature-icon {
+  width: 56px; height: 56px; border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-primary-light), #dbeafe);
+  color: var(--color-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: var(--sp-4);
+  transition: var(--transition-bounce);
+}
+.feature-card:hover .feature-icon {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: #fff;
+  transform: scale(1.12) rotate(-5deg);
+}
+
+/* ── STATISTIQUES HERO — compteurs animés ───────────────────── */
+.stat-updated {
+  animation: statPop .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes statPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); color: #fbbf24; }
+  100% { transform: scale(1); }
+}
+
+/* ── SECTION HEADER AVEC LIGNE ACCENT ───────────────────────── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--sp-8); gap: var(--sp-4); flex-wrap: wrap;
+}
+.section-header .section-title { margin-bottom: 0; text-align: left; }
+
+/* ── NAVIGATION — indicateur actif amélioré ─────────────────── */
+.nav-link.active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.nav-link.active::after {
+  transform: scaleX(1) !important;
+}
+
+/* ── FOOTER AMÉLIORÉ ─────────────────────────────────────────── */
+.site-footer {
+  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  position: relative;
+}
+.site-footer::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(59,130,246,.5), transparent);
+}
+
+/* ── MOBILE — deal cards grille 1 colonne ────────────────────── */
+@media (max-width: 600px) {
+  .deals-grid { grid-template-columns: 1fr !important; }
+  .deal-photo { height: 160px; }
+}
+
+/* ── SKELETON amélioré — avec shimmer directionnel ───────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-alt) 0%,
+    rgba(226,232,240,.8) 40%,
+    rgba(241,245,249,.9) 50%,
+    rgba(226,232,240,.8) 60%,
+    var(--color-bg-alt) 100%
+  );
+  background-size: 300% 100%;
+  animation: skeletonShimmer 1.8s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+@keyframes skeletonShimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* ── INPUT FOCUS — ring coloré ──────────────────────────────── */
+.form-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(29,78,216,.12);
+  outline: none;
+}
+
+/* ── SWAP BUTTON — animation ─────────────────────────────────── */
+.swap-btn {
+  transition: var(--transition-bounce) !important;
+}
+.swap-btn:active {
+  transform: rotate(180deg) scale(.95) !important;
+}
+
+/* ── AUTOCOMPLETE AMÉLIORÉE ──────────────────────────────────── */
+.autocomplete-item {
+  padding: var(--sp-3) var(--sp-4);
+  cursor: pointer; transition: background .15s;
+  display: flex; align-items: center; gap: var(--sp-3);
+  font-size: var(--font-size-sm);
+}
+.autocomplete-item:hover, .autocomplete-item[aria-selected="true"] {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+.autocomplete-item .ac-code {
+  font-family: 'Courier New', monospace;
+  font-size: .7rem; font-weight: 700;
+  background: var(--color-primary); color: #fff;
+  padding: .1rem .4rem; border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+/* ── RÉSUMÉ RÉSULTATS — badge nombre vols ───────────────────── */
+.results-count {
+  background: var(--color-primary); color: #fff;
+  padding: .2rem .7rem; border-radius: var(--radius-full);
+  font-size: var(--font-size-xs); font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── TOAST AMÉLIORÉ ──────────────────────────────────────────── */
+.toast {
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.15);
 }
 
 /* ============================================================
