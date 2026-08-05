@@ -462,30 +462,37 @@ main { flex: 1; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  overflow: hidden;
+  /* PAS de overflow:hidden ici — sinon l'animation Ken Burns clipping */
   color: #fff;
   padding: var(--sp-20) 0 var(--sp-16);
 }
 
-/* Photo background animée (Ken Burns) */
-.hero::after {
-  content: '';
+/* Wrapper Ken Burns — isole l'overflow UNIQUEMENT pour la photo */
+.hero-bg {
   position: absolute; inset: 0; z-index: 0;
+  overflow: hidden;         /* clip ici, pas sur .hero */
+  pointer-events: none;
+}
+.hero-bg-img {
+  position: absolute; inset: -5%; /* marge pour que le scale ne révèle pas de bords blancs */
   background: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1920&q=90') center/cover no-repeat;
-  animation: kenBurns 22s ease-in-out infinite alternate;
+  animation: kenBurns 24s ease-in-out infinite alternate;
   transform-origin: center center;
+  will-change: transform;
 }
 @keyframes kenBurns {
-  0%   { transform: scale(1)    translate(0, 0); }
-  33%  { transform: scale(1.06) translate(-1%, 1%); }
-  66%  { transform: scale(1.04) translate(1%, -1%); }
-  100% { transform: scale(1.08) translate(-0.5%, 0.5%); }
+  0%   { transform: scale(1)     translate(0,    0);    }
+  25%  { transform: scale(1.05)  translate(-1%,  .8%);  }
+  50%  { transform: scale(1.08)  translate(.5%,  -1%);  }
+  75%  { transform: scale(1.04)  translate(1%,   .5%);  }
+  100% { transform: scale(1.06)  translate(-.5%, 1%);   }
 }
 
 /* Gradient overlay au-dessus de la photo */
 .hero-gradient-overlay {
   position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(155deg, rgba(5,15,50,.88) 0%, rgba(29,78,216,.72) 55%, rgba(249,115,22,.4) 100%);
+  background:
+    linear-gradient(155deg, rgba(4,12,45,.92) 0%, rgba(29,78,216,.75) 50%, rgba(249,115,22,.35) 100%);
   pointer-events: none;
 }
 
@@ -496,6 +503,8 @@ main { flex: 1; }
   background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Ccircle cx='40' cy='40' r='1.5' fill='%23ffffff' fill-opacity='0.04'/%3E%3C/g%3E%3C/svg%3E");
   pointer-events: none;
 }
+/* ::after non utilisé pour la photo — évite conflit avec hero-bg */
+.hero::after { content: none; }
 
 .hero-inner {
   position: relative; z-index: 3;

@@ -188,7 +188,11 @@ app.get('*', (c) => {
 
     <!-- HERO — photo de fond + formulaire intégré -->
     <section class="hero" aria-labelledby="hero-title">
-      <!-- Overlay gradient au-dessus de l'animation Ken Burns -->
+      <!-- Photo animée Ken Burns dans son propre wrapper (overflow:hidden isolé) -->
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-bg-img"></div>
+      </div>
+      <!-- Gradient overlay par-dessus la photo -->
       <div class="hero-gradient-overlay" aria-hidden="true"></div>
       <div class="container">
         <div class="hero-inner">
