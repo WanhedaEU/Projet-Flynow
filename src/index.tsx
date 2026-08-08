@@ -567,121 +567,275 @@ app.get('*', (c) => {
   </section><!-- /section-home -->
 
   <!-- ======================================================
-       SECTION RECHERCHE (page dédiée, sans le hero)
+       SECTION RECHERCHE — Nouvelle version immersive
        ====================================================== -->
-  <section id="section-search" class="search-section" aria-labelledby="search-title" style="display:none;">
-    <div class="container">
-      <div style="text-align:center;margin-bottom:2rem;">
-        <div class="hero-eyebrow" style="display:inline-flex;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff;margin-bottom:1rem;">
-          <i class="fas fa-search" aria-hidden="true"></i> Recherche de vol
+  <section id="section-search" class="sp-section" aria-labelledby="search-title" style="display:none;">
+
+    <!-- ── Hero avec photo de fond ── -->
+    <div class="sp-hero">
+      <div class="sp-hero-bg"></div>
+      <div class="sp-hero-overlay"></div>
+      <div class="container sp-hero-inner">
+
+        <!-- Badge + titre -->
+        <div class="sp-hero-text">
+          <div class="sp-hero-badge">
+            <i class="fas fa-bolt"></i> Recherche instantanée
+          </div>
+          <h1 id="search-title" class="sp-hero-title">
+            Où voulez-vous<br><span class="sp-hero-accent">voyager ?</span>
+          </h1>
+          <p class="sp-hero-sub">Comparez des centaines de vols en temps réel — prix transparents, sans frais cachés.</p>
         </div>
-        <h2 id="search-title" style="color:#fff;font-size:clamp(1.5rem,3vw,2rem);font-weight:900;letter-spacing:-.03em;">Trouvez le vol idéal</h2>
-      </div>
 
-      <div class="search-section-card">
-        <form id="search-form-standalone" novalidate aria-label="Formulaire de recherche de vols">
+        <!-- Carte formulaire principale -->
+        <div class="sp-card" role="search" aria-label="Formulaire de recherche de vols">
 
-          <!-- Onglets -->
-          <div class="search-tabs" role="tablist" aria-label="Type de voyage">
-            <button type="button" class="tab-btn active" role="tab" aria-selected="true"
+          <!-- Onglets type de voyage -->
+          <div class="sp-tabs" role="tablist" aria-label="Type de voyage">
+            <button type="button" class="sp-tab active" role="tab" aria-selected="true"
                     data-tab="oneway" id="tab-oneway-sa">
-              <i class="fas fa-plane" aria-hidden="true"></i> Aller simple
+              <i class="fas fa-plane"></i> Aller simple
             </button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false"
+            <button type="button" class="sp-tab" role="tab" aria-selected="false"
                     data-tab="roundtrip" id="tab-roundtrip-sa">
-              <i class="fas fa-exchange-alt" aria-hidden="true"></i> Aller-retour
+              <i class="fas fa-exchange-alt"></i> Aller-retour
             </button>
-          </div>
-
-          <!-- Champs -->
-          <div class="search-fields">
-            <div class="form-group" style="position:relative;">
-              <label for="origin-sa" class="form-label">Départ <span aria-hidden="true">*</span></label>
-              <div class="input-with-icon">
-                <i class="fas fa-plane-departure input-icon" aria-hidden="true"></i>
-                <input type="text" id="origin-sa" class="form-input"
-                       placeholder="Ville ou code IATA" autocomplete="off" required aria-required="true" />
-              </div>
-              <span class="input-hint">Ex : Paris, CDG, Nice, NCE</span>
-              <div class="autocomplete-list" id="ac-origin-sa" role="listbox" style="display:none;"></div>
-            </div>
-
-            <button type="button" class="swap-btn" id="btn-swap-sa" aria-label="Inverser départ et arrivée">
-              <i class="fas fa-right-left" aria-hidden="true"></i>
+            <div class="sp-tab-divider"></div>
+            <!-- Sélecteur passagers compact intégré dans les tabs -->
+            <button type="button" class="sp-pax-trigger" id="sp-pax-trigger" aria-haspopup="true" aria-expanded="false">
+              <i class="fas fa-user-friends"></i>
+              <span id="sp-pax-label">1 passager</span>
+              <i class="fas fa-chevron-down sp-pax-arrow"></i>
             </button>
-
-            <div class="form-group" style="position:relative;">
-              <label for="destination-sa" class="form-label">Arrivée <span aria-hidden="true">*</span></label>
-              <div class="input-with-icon">
-                <i class="fas fa-plane-arrival input-icon" aria-hidden="true"></i>
-                <input type="text" id="destination-sa" class="form-input"
-                       placeholder="Ville ou code IATA" autocomplete="off" required aria-required="true" />
+            <!-- Dropdown passagers -->
+            <div class="sp-pax-panel" id="sp-pax-panel" role="dialog" aria-label="Sélection des passagers">
+              <div class="sp-pax-row">
+                <div class="sp-pax-info">
+                  <i class="fas fa-user"></i>
+                  <div>
+                    <div class="sp-pax-type">Adultes</div>
+                    <div class="sp-pax-age">12 ans et plus</div>
+                  </div>
+                </div>
+                <div class="sp-pax-counter">
+                  <button type="button" class="sp-pax-btn" data-pax="adult" data-dir="-1" aria-label="Retirer un adulte">−</button>
+                  <span class="sp-pax-val" id="sp-pax-adult">1</span>
+                  <button type="button" class="sp-pax-btn" data-pax="adult" data-dir="1" aria-label="Ajouter un adulte">+</button>
+                </div>
               </div>
-              <span class="input-hint">Ex : Londres, LHR, New York, JFK</span>
-              <div class="autocomplete-list" id="ac-destination-sa" role="listbox" style="display:none;"></div>
-            </div>
-
-            <div class="form-group">
-              <label for="departure-date-sa" class="form-label">Date départ <span aria-hidden="true">*</span></label>
-              <div class="input-with-icon">
-                <i class="fas fa-calendar input-icon" aria-hidden="true"></i>
-                <input type="date" id="departure-date-sa" class="form-input" required aria-required="true" />
+              <div class="sp-pax-row">
+                <div class="sp-pax-info">
+                  <i class="fas fa-child"></i>
+                  <div>
+                    <div class="sp-pax-type">Enfants</div>
+                    <div class="sp-pax-age">2 à 11 ans</div>
+                  </div>
+                </div>
+                <div class="sp-pax-counter">
+                  <button type="button" class="sp-pax-btn" data-pax="child" data-dir="-1" aria-label="Retirer un enfant">−</button>
+                  <span class="sp-pax-val" id="sp-pax-child">0</span>
+                  <button type="button" class="sp-pax-btn" data-pax="child" data-dir="1" aria-label="Ajouter un enfant">+</button>
+                </div>
               </div>
-            </div>
-
-            <div class="form-group" id="return-date-group-sa" style="display:none;">
-              <label for="return-date-sa" class="form-label">Date retour</label>
-              <div class="input-with-icon">
-                <i class="fas fa-calendar-check input-icon" aria-hidden="true"></i>
-                <input type="date" id="return-date-sa" class="form-input" />
+              <div class="sp-pax-row">
+                <div class="sp-pax-info">
+                  <i class="fas fa-baby"></i>
+                  <div>
+                    <div class="sp-pax-type">Bébés</div>
+                    <div class="sp-pax-age">Moins de 2 ans</div>
+                  </div>
+                </div>
+                <div class="sp-pax-counter">
+                  <button type="button" class="sp-pax-btn" data-pax="infant" data-dir="-1" aria-label="Retirer un bébé">−</button>
+                  <span class="sp-pax-val" id="sp-pax-infant">0</span>
+                  <button type="button" class="sp-pax-btn" data-pax="infant" data-dir="1" aria-label="Ajouter un bébé">+</button>
+                </div>
               </div>
-            </div>
-
-            <div class="form-group">
-              <label for="passengers-sa" class="form-label">Passagers</label>
-              <div class="input-with-icon">
-                <i class="fas fa-users input-icon" aria-hidden="true"></i>
-                <select id="passengers-sa" class="form-input form-select" aria-label="Nombre de passagers">
-                  <option value="1">1 passager</option>
-                  <option value="2">2 passagers</option>
-                  <option value="3">3 passagers</option>
-                  <option value="4">4 passagers</option>
-                  <option value="5">5 passagers</option>
-                  <option value="6">6 passagers</option>
-                </select>
+              <div class="sp-pax-divider"></div>
+              <!-- Sélecteur classe dans le panel passagers -->
+              <div class="sp-pax-class">
+                <div class="sp-pax-type" style="margin-bottom:.5rem;"><i class="fas fa-star" style="color:#f59e0b;margin-right:.4rem;"></i>Classe de voyage</div>
+                <div class="sp-class-pills" role="radiogroup" aria-label="Classe de cabine">
+                  <button type="button" class="sp-class-pill active" data-class="economy">Économique</button>
+                  <button type="button" class="sp-class-pill" data-class="business">Business</button>
+                  <button type="button" class="sp-class-pill" data-class="first">Première</button>
+                </div>
               </div>
-            </div>
-
-            <div class="form-group">
-              <label for="cabin-class-sa" class="form-label">Classe</label>
-              <div class="input-with-icon">
-                <i class="fas fa-star input-icon" aria-hidden="true"></i>
-                <select id="cabin-class-sa" class="form-input form-select" aria-label="Classe de cabine">
-                  <option value="economy">Économique</option>
-                  <option value="business">Business</option>
-                </select>
-              </div>
+              <button type="button" class="btn btn-primary w-full" id="sp-pax-confirm" style="margin-top:1rem;">
+                <i class="fas fa-check"></i> Confirmer
+              </button>
             </div>
           </div>
 
-          <div class="search-options">
-            <label class="checkbox-group" style="cursor:pointer;">
-              <input type="checkbox" id="flexible-search-sa" />
-              <span class="form-label-inline" style="font-size:.85rem;">
-                <i class="fas fa-calendar-week" aria-hidden="true" style="color:var(--color-primary);margin-right:.25rem;"></i>
-                Dates flexibles ±3 jours
-              </span>
-            </label>
-          </div>
+          <!-- Formulaire principal -->
+          <form id="search-form-standalone" novalidate>
+            <div class="sp-fields-row">
 
-          <div class="search-actions">
-            <button type="submit" class="btn btn-primary btn-xl" id="btn-search-sa" style="min-width:220px;">
-              <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
-            </button>
-          </div>
-        </form>
+              <!-- Départ -->
+              <div class="sp-field-wrap sp-field-origin" style="position:relative;">
+                <label for="origin-sa" class="sp-field-label">
+                  <i class="fas fa-plane-departure"></i> Départ
+                </label>
+                <input type="text" id="origin-sa" class="sp-field-input"
+                       placeholder="Ville ou aéroport" autocomplete="off" required aria-required="true" />
+                <span class="sp-field-hint">Ex : Paris, CDG</span>
+                <div class="autocomplete-list" id="ac-origin-sa" role="listbox" style="display:none;"></div>
+              </div>
+
+              <!-- Bouton swap -->
+              <button type="button" class="sp-swap-btn" id="btn-swap-sa" aria-label="Inverser départ et arrivée">
+                <i class="fas fa-right-left"></i>
+              </button>
+
+              <!-- Arrivée -->
+              <div class="sp-field-wrap sp-field-dest" style="position:relative;">
+                <label for="destination-sa" class="sp-field-label">
+                  <i class="fas fa-plane-arrival"></i> Destination
+                </label>
+                <input type="text" id="destination-sa" class="sp-field-input"
+                       placeholder="Ville ou aéroport" autocomplete="off" required aria-required="true" />
+                <span class="sp-field-hint">Ex : Londres, LHR</span>
+                <div class="autocomplete-list" id="ac-destination-sa" role="listbox" style="display:none;"></div>
+              </div>
+
+              <!-- Séparateur -->
+              <div class="sp-field-sep"></div>
+
+              <!-- Date départ -->
+              <div class="sp-field-wrap sp-field-date">
+                <label for="departure-date-sa" class="sp-field-label">
+                  <i class="fas fa-calendar-alt"></i> Départ
+                </label>
+                <input type="date" id="departure-date-sa" class="sp-field-input" required aria-required="true" />
+              </div>
+
+              <!-- Date retour (aller-retour) -->
+              <div class="sp-field-wrap sp-field-date" id="return-date-group-sa" style="display:none;">
+                <label for="return-date-sa" class="sp-field-label">
+                  <i class="fas fa-calendar-check"></i> Retour
+                </label>
+                <input type="date" id="return-date-sa" class="sp-field-input" />
+              </div>
+
+              <!-- hidden pour compat avec le reste du JS -->
+              <input type="hidden" id="passengers-sa" value="1" />
+              <input type="hidden" id="cabin-class-sa" value="economy" />
+
+              <!-- Bouton search -->
+              <button type="submit" class="sp-search-btn" id="btn-search-sa" aria-label="Rechercher un vol">
+                <i class="fas fa-search"></i>
+                <span>Rechercher</span>
+              </button>
+
+            </div>
+
+            <!-- Options sous le formulaire -->
+            <div class="sp-options-row">
+              <label class="sp-checkbox-wrap">
+                <input type="checkbox" id="flexible-search-sa" />
+                <span class="sp-checkbox-custom"></span>
+                <span class="sp-checkbox-label">
+                  <i class="fas fa-calendar-week" style="color:var(--primary);"></i>
+                  Dates flexibles ±3 jours
+                </span>
+              </label>
+              <div class="sp-options-sep"></div>
+              <label class="sp-checkbox-wrap">
+                <input type="checkbox" id="sp-direct-only" />
+                <span class="sp-checkbox-custom"></span>
+                <span class="sp-checkbox-label">
+                  <i class="fas fa-route" style="color:#10b981;"></i>
+                  Vols directs uniquement
+                </span>
+              </label>
+              <div class="sp-selected-class-display" id="sp-class-display">
+                <i class="fas fa-star" style="color:#f59e0b;"></i>
+                <span id="sp-class-display-text">Économique</span>
+              </div>
+            </div>
+          </form>
+        </div>
+
       </div>
     </div>
+
+    <!-- ── Destinations populaires ── -->
+    <div class="sp-popular">
+      <div class="container">
+
+        <!-- En-tête section -->
+        <div class="sp-popular-header">
+          <div>
+            <h2 class="sp-popular-title">
+              <i class="fas fa-fire-alt" style="color:#ef4444;"></i>
+              Destinations populaires
+            </h2>
+            <p class="sp-popular-sub">Les routes les plus réservées cette semaine depuis Paris</p>
+          </div>
+          <button class="btn btn-outline btn-sm" data-section="destinations">
+            <i class="fas fa-globe"></i> Voir toutes
+          </button>
+        </div>
+
+        <!-- Grille routes populaires -->
+        <div class="sp-routes-grid" id="sp-routes-grid">
+          <!-- Injecté par renderPopularRoutes() -->
+          <div class="sp-route-skeleton"></div>
+          <div class="sp-route-skeleton"></div>
+          <div class="sp-route-skeleton"></div>
+          <div class="sp-route-skeleton"></div>
+          <div class="sp-route-skeleton"></div>
+          <div class="sp-route-skeleton"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Inspiration "Je ne sais pas où aller" ── -->
+    <div class="sp-inspire">
+      <div class="container">
+        <div class="sp-inspire-inner">
+          <div class="sp-inspire-icon">
+            <i class="fas fa-magic"></i>
+          </div>
+          <div class="sp-inspire-text">
+            <h3>Vous ne savez pas où aller ?</h3>
+            <p>Laissez-vous surprendre — explorez toutes nos destinations avec les meilleurs prix du moment.</p>
+          </div>
+          <button class="btn btn-primary sp-inspire-btn" data-section="destinations">
+            <i class="fas fa-random"></i> Explorer les destinations
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Avantages rapides ── -->
+    <div class="sp-trust-bar">
+      <div class="container sp-trust-grid">
+        <div class="sp-trust-item">
+          <i class="fas fa-shield-alt"></i>
+          <span>Paiement sécurisé</span>
+        </div>
+        <div class="sp-trust-item">
+          <i class="fas fa-tags"></i>
+          <span>Prix transparents</span>
+        </div>
+        <div class="sp-trust-item">
+          <i class="fas fa-bolt"></i>
+          <span>Confirmation instantanée</span>
+        </div>
+        <div class="sp-trust-item">
+          <i class="fas fa-leaf"></i>
+          <span>Empreinte CO₂ affichée</span>
+        </div>
+        <div class="sp-trust-item">
+          <i class="fas fa-headset"></i>
+          <span>Support 7j/7</span>
+        </div>
+      </div>
+    </div>
+
   </section>
 
   <!-- ======================================================

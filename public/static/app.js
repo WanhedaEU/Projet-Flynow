@@ -126,6 +126,7 @@ function showSection(name, options = {}) {
   if (name === 'airlines')      renderAirlines();
   if (name === 'faq')           initFaq();
   if (name === 'contact')       initContactForm();
+  if (name === 'search')        initSearchPage();
 
   // Ferme le menu mobile si ouvert
   closeMobileMenu();
@@ -2004,7 +2005,139 @@ async function handleDeleteAccount() {
 }
 
 /* ============================================================
-   17b. PAGES ANNEXES — about, how, faq, contact, airlines
+   17b. PAGE RECHERCHE — sélecteur passagers + routes populaires
+   ============================================================ */
+
+/* ---- État passagers + classe ---- */
+const PaxState = { adult: 1, child: 0, infant: 0, cabinClass: 'economy' };
+const CLASS_LABELS = { economy: 'Économique', business: 'Business', first: 'Première' };
+
+function updatePaxLabel() {
+  const total = PaxState.adult + PaxState.child + PaxState.infant;
+  const label = document.getElementById('sp-pax-label');
+  if (label) label.textContent = `${total} passager${total > 1 ? 's' : ''}`;
+
+  // Mettre à jour l'input hidden passengers-sa
+  const paxInput = document.getElementById('passengers-sa');
+  if (paxInput) paxInput.value = String(PaxState.adult + PaxState.child);
+
+  // Afficher la classe choisie
+  const classDisplay = document.getElementById('sp-class-display-text');
+  if (classDisplay) classDisplay.textContent = CLASS_LABELS[PaxState.cabinClass] || 'Économique';
+
+  // Mettre à jour l'input hidden cabin-class-sa
+  const classInput = document.getElementById('cabin-class-sa');
+  if (classInput) classInput.value = PaxState.cabinClass;
+
+  // Désactiver boutons − quand valeur min
+  document.querySelectorAll('.sp-pax-btn').forEach(btn => {
+    const pax = btn.dataset.pax;
+    const dir = parseInt(btn.dataset.dir);
+    if (dir === -1) btn.disabled = PaxState[pax] <= (pax === 'adult' ? 1 : 0);
+    if (dir === 1)  btn.disabled = (PaxState.adult + PaxState.child + PaxState.infant) >= 9;
+  });
+}
+
+function initSearchPagePassengers() {
+  const trigger = document.getElementById('sp-pax-trigger');
+  const panel   = document.getElementById('sp-pax-panel');
+  const confirm = document.getElementById('sp-pax-confirm');
+  if (!trigger || !panel || panel.dataset.spPaxBound) return;
+  panel.dataset.spPaxBound = '1';
+
+  // Toggle panel
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = panel.classList.contains('open');
+    panel.classList.toggle('open', !isOpen);
+    trigger.setAttribute('aria-expanded', String(!isOpen));
+  });
+
+  // Ferme en cliquant dehors
+  document.addEventListener('click', (e) => {
+    if (!trigger.contains(e.target) && !panel.contains(e.target)) {
+      panel.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Boutons +/−
+  panel.querySelectorAll('.sp-pax-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pax = btn.dataset.pax;
+      const dir = parseInt(btn.dataset.dir);
+      const next = (PaxState[pax] || 0) + dir;
+      const min = pax === 'adult' ? 1 : 0;
+      if (next < min || next > 9) return;
+      PaxState[pax] = next;
+      const valEl = document.getElementById(`sp-pax-${pax}`);
+      if (valEl) valEl.textContent = String(next);
+      updatePaxLabel();
+    });
+  });
+
+  // Sélecteur classe
+  panel.querySelectorAll('.sp-class-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      panel.querySelectorAll('.sp-class-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      PaxState.cabinClass = pill.dataset.class;
+      updatePaxLabel();
+    });
+  });
+
+  // Confirmer
+  confirm?.addEventListener('click', () => {
+    panel.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+  });
+
+  updatePaxLabel();
+}
+
+/* ---- Routes populaires ---- */
+const POPULAR_ROUTES = [
+  { from: 'CDG', to: 'NCE', dest: 'Nice',       price: 49,  trend: true,  bg: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=600&q=80' },
+  { from: 'CDG', to: 'LHR', dest: 'Londres',    price: 79,  trend: true,  bg: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80' },
+  { from: 'CDG', to: 'BCN', dest: 'Barcelone',  price: 59,  trend: false, bg: 'https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?w=600&q=80' },
+  { from: 'CDG', to: 'AMS', dest: 'Amsterdam',  price: 69,  trend: false, bg: 'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=600&q=80' },
+  { from: 'CDG', to: 'FCO', dest: 'Rome',       price: 89,  trend: true,  bg: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80' },
+  { from: 'CDG', to: 'LIS', dest: 'Lisbonne',   price: 74,  trend: false, bg: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=600&q=80' },
+];
+
+function renderPopularRoutes() {
+  const grid = document.getElementById('sp-routes-grid');
+  if (!grid || grid.dataset.rendered) return;
+  grid.dataset.rendered = '1';
+
+  grid.innerHTML = POPULAR_ROUTES.map(r => `
+    <div class="sp-route-card reveal" onclick="quickSearch('${r.from}','${r.to}')" role="button" tabindex="0"
+         aria-label="Rechercher vols Paris vers ${r.dest} dès ${r.price} €"
+         onkeydown="if(event.key==='Enter')quickSearch('${r.from}','${r.to}')">
+      <div class="sp-route-card-bg" style="background-image:url('${r.bg}')"></div>
+      <div class="sp-route-card-overlay"></div>
+      ${r.trend ? '<div class="sp-route-trend"><i class="fas fa-fire-alt"></i> Tendance</div>' : ''}
+      <div class="sp-route-card-body">
+        <div>
+          <div class="sp-route-dest">${r.dest}</div>
+          <div class="sp-route-from">Paris CDG →</div>
+        </div>
+        <div class="sp-route-price-badge">dès ${r.price} €</div>
+      </div>
+    </div>
+  `).join('');
+
+  setTimeout(initScrollReveal, 50);
+}
+
+/* Hook appelé lors de showSection('search') */
+function initSearchPage() {
+  initSearchPagePassengers();
+  renderPopularRoutes();
+}
+
+/* ============================================================
+   17c. PAGES ANNEXES — about, how, faq, contact, airlines
    ============================================================ */
 
 /* --- Nav dropdown desktop "Plus" --- */
@@ -2205,6 +2338,9 @@ async function init() {
 
   // Dropdown nav "Plus" (pages annexes)
   initNavDropdown();
+
+  // Page recherche (sélecteur passagers + routes)
+  initSearchPage();
 
   // Modales auth
   initModals();
