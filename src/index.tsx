@@ -104,6 +104,31 @@ app.get('*', (c) => {
       <button class="nav-link" role="menuitem" data-section="destinations" id="nav-destinations">
         <i class="fas fa-globe" aria-hidden="true"></i> Destinations
       </button>
+      <!-- Dropdown "À propos" -->
+      <div class="nav-dropdown-wrap" id="nav-dropdown-wrap">
+        <button class="nav-link nav-dropdown-trigger" id="nav-dropdown-btn" aria-haspopup="true" aria-expanded="false">
+          <i class="fas fa-ellipsis-h" aria-hidden="true"></i> Plus
+          <i class="fas fa-chevron-down nav-dropdown-arrow" aria-hidden="true"></i>
+        </button>
+        <div class="nav-dropdown" id="nav-dropdown" role="menu">
+          <button class="nav-dropdown-item" role="menuitem" data-section="about">
+            <i class="fas fa-info-circle"></i> À propos
+          </button>
+          <button class="nav-dropdown-item" role="menuitem" data-section="how">
+            <i class="fas fa-route"></i> Comment ça marche
+          </button>
+          <button class="nav-dropdown-item" role="menuitem" data-section="faq">
+            <i class="fas fa-question-circle"></i> FAQ
+          </button>
+          <button class="nav-dropdown-item" role="menuitem" data-section="airlines">
+            <i class="fas fa-plane"></i> Compagnies
+          </button>
+          <div class="nav-dropdown-divider"></div>
+          <button class="nav-dropdown-item" role="menuitem" data-section="contact">
+            <i class="fas fa-envelope"></i> Contact
+          </button>
+        </div>
+      </div>
       <button class="nav-link" role="menuitem" data-section="bookings" id="nav-bookings" style="display:none;">
         <i class="fas fa-ticket-alt" aria-hidden="true"></i> Mes réservations
       </button>
@@ -153,6 +178,22 @@ app.get('*', (c) => {
   </button>
   <button class="nav-mobile-link" data-section="destinations">
     <i class="fas fa-globe" aria-hidden="true"></i> Destinations
+  </button>
+  <div class="nav-mobile-divider" style="margin:.25rem 0;opacity:.3;"></div>
+  <button class="nav-mobile-link" data-section="about">
+    <i class="fas fa-info-circle" aria-hidden="true"></i> À propos
+  </button>
+  <button class="nav-mobile-link" data-section="how">
+    <i class="fas fa-route" aria-hidden="true"></i> Comment ça marche
+  </button>
+  <button class="nav-mobile-link" data-section="faq">
+    <i class="fas fa-question-circle" aria-hidden="true"></i> FAQ
+  </button>
+  <button class="nav-mobile-link" data-section="airlines">
+    <i class="fas fa-plane" aria-hidden="true"></i> Compagnies partenaires
+  </button>
+  <button class="nav-mobile-link" data-section="contact">
+    <i class="fas fa-envelope" aria-hidden="true"></i> Contact
   </button>
   <button class="nav-mobile-link" data-section="bookings" id="nav-mobile-bookings" style="display:none;">
     <i class="fas fa-ticket-alt" aria-hidden="true"></i> Mes réservations
@@ -1087,6 +1128,555 @@ app.get('*', (c) => {
     </div>
   </section>
 
+  <!-- ======================================================
+       SECTION ABOUT — À propos de FlyNow
+       ====================================================== -->
+  <section id="section-about" class="annex-section" style="display:none;" aria-labelledby="about-title">
+    <div class="annex-hero about-hero">
+      <div class="annex-hero-overlay"></div>
+      <div class="container">
+        <div class="annex-breadcrumb">
+          <button class="breadcrumb-link" data-section="home"><i class="fas fa-home"></i> Accueil</button>
+          <i class="fas fa-chevron-right breadcrumb-sep"></i>
+          <span>À propos</span>
+        </div>
+        <h1 id="about-title" class="annex-hero-title">
+          <i class="fas fa-plane-departure" aria-hidden="true"></i>
+          À propos de FlyNow
+        </h1>
+        <p class="annex-hero-sub">La plateforme de réservation qui met le voyageur au centre.</p>
+      </div>
+    </div>
+
+    <div class="container annex-body">
+
+      <!-- Mission -->
+      <div class="about-mission-block reveal">
+        <div class="about-mission-icon"><i class="fas fa-bullseye"></i></div>
+        <div class="about-mission-text">
+          <h2>Notre mission</h2>
+          <p>FlyNow est né d'une conviction simple : réserver un vol ne devrait jamais être une corvée. Nous combinons données en temps réel, interface épurée et prix transparents pour vous offrir la meilleure expérience de voyage.</p>
+        </div>
+      </div>
+
+      <!-- Chiffres clés -->
+      <div class="about-stats-grid reveal">
+        <div class="about-stat-card">
+          <div class="about-stat-number">38<span>+</span></div>
+          <div class="about-stat-label">Vols disponibles</div>
+        </div>
+        <div class="about-stat-card">
+          <div class="about-stat-number">17</div>
+          <div class="about-stat-label">Destinations</div>
+        </div>
+        <div class="about-stat-card">
+          <div class="about-stat-number">8</div>
+          <div class="about-stat-label">Compagnies partenaires</div>
+        </div>
+        <div class="about-stat-card">
+          <div class="about-stat-number">100<span>%</span></div>
+          <div class="about-stat-label">Transparent sur les prix</div>
+        </div>
+      </div>
+
+      <!-- Valeurs -->
+      <h2 class="annex-section-title reveal">Nos valeurs</h2>
+      <div class="about-values-grid reveal">
+        <div class="about-value-card">
+          <div class="about-value-icon" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)"><i class="fas fa-shield-alt"></i></div>
+          <h3>Confiance</h3>
+          <p>Données sécurisées (PBKDF2 + JWT), prix affichés sans surprises, aucun frais caché.</p>
+        </div>
+        <div class="about-value-card">
+          <div class="about-value-icon" style="background:linear-gradient(135deg,#059669,#10b981)"><i class="fas fa-leaf"></i></div>
+          <h3>Éco-responsabilité</h3>
+          <p>Estimation CO₂ affichée sur chaque vol pour vous aider à choisir en conscience.</p>
+        </div>
+        <div class="about-value-card">
+          <div class="about-value-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)"><i class="fas fa-bolt"></i></div>
+          <h3>Rapidité</h3>
+          <p>Recherche instantanée grâce à Cloudflare Workers — résultats en moins d'une seconde.</p>
+        </div>
+        <div class="about-value-card">
+          <div class="about-value-icon" style="background:linear-gradient(135deg,#d97706,#fbbf24)"><i class="fas fa-heart"></i></div>
+          <h3>Accessibilité</h3>
+          <p>Interface pensée pour tous — clavier, lecteurs d'écran, contrastes WCAG AA.</p>
+        </div>
+      </div>
+
+      <!-- Stack technique -->
+      <div class="about-tech-block reveal">
+        <h2>La tech derrière FlyNow</h2>
+        <p>Un projet fullstack moderne, déployé à la pointe de l'edge computing :</p>
+        <div class="about-tech-pills">
+          <span class="tech-pill"><i class="fas fa-fire"></i> Hono Framework</span>
+          <span class="tech-pill"><i class="fas fa-cloud"></i> Cloudflare Workers</span>
+          <span class="tech-pill"><i class="fas fa-database"></i> D1 SQLite</span>
+          <span class="tech-pill"><i class="fas fa-code"></i> TypeScript</span>
+          <span class="tech-pill"><i class="fas fa-lock"></i> PBKDF2 + JWT</span>
+          <span class="tech-pill"><i class="fab fa-github"></i> Open Source</span>
+        </div>
+      </div>
+
+      <div class="annex-cta-block reveal">
+        <button class="btn btn-primary btn-lg" data-section="search">
+          <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
+        </button>
+        <button class="btn btn-outline" data-section="how">
+          <i class="fas fa-question-circle" aria-hidden="true"></i> Comment ça marche ?
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SECTION HOW — Comment ça marche
+       ====================================================== -->
+  <section id="section-how" class="annex-section" style="display:none;" aria-labelledby="how-title">
+    <div class="annex-hero how-hero">
+      <div class="annex-hero-overlay"></div>
+      <div class="container">
+        <div class="annex-breadcrumb">
+          <button class="breadcrumb-link" data-section="home"><i class="fas fa-home"></i> Accueil</button>
+          <i class="fas fa-chevron-right breadcrumb-sep"></i>
+          <span>Comment ça marche</span>
+        </div>
+        <h1 id="how-title" class="annex-hero-title">
+          <i class="fas fa-route" aria-hidden="true"></i>
+          Comment ça marche ?
+        </h1>
+        <p class="annex-hero-sub">Réservez votre vol en 3 étapes simples — en moins de 2 minutes.</p>
+      </div>
+    </div>
+
+    <div class="container annex-body">
+
+      <!-- Étapes principales -->
+      <div class="how-steps-vertical reveal">
+
+        <div class="how-step">
+          <div class="how-step-number">1</div>
+          <div class="how-step-connector"></div>
+          <div class="how-step-content">
+            <div class="how-step-icon"><i class="fas fa-search"></i></div>
+            <div class="how-step-text">
+              <h3>Recherchez votre vol</h3>
+              <p>Entrez votre origine, destination et date de départ. FlyNow interroge notre base en temps réel et vous présente tous les vols disponibles, triés par pertinence.</p>
+              <div class="how-step-tips">
+                <div class="how-tip"><i class="fas fa-lightbulb"></i> Astuce : testez des dates flexibles pour trouver le meilleur tarif.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="how-step-number">2</div>
+          <div class="how-step-connector"></div>
+          <div class="how-step-content">
+            <div class="how-step-icon"><i class="fas fa-filter"></i></div>
+            <div class="how-step-text">
+              <h3>Comparez et choisissez</h3>
+              <p>Filtrez par prix, durée ou compagnie. Chaque carte affiche le prix, l'empreinte CO₂ estimée, les horaires et une barre de prix relative pour situer l'offre en un coup d'œil.</p>
+              <div class="how-step-tips">
+                <div class="how-tip"><i class="fas fa-star"></i> Les vols marqués <strong>Meilleur prix</strong> sont le rapport qualité/prix optimal.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="how-step-number">3</div>
+          <div class="how-step-connector how-step-connector--last"></div>
+          <div class="how-step-content">
+            <div class="how-step-icon"><i class="fas fa-ticket-alt"></i></div>
+            <div class="how-step-text">
+              <h3>Réservez et partez !</h3>
+              <p>Sélectionnez votre vol, choisissez votre classe (Économique, Affaires, Première), renseignez vos informations passager et confirmez. Votre réservation est immédiatement enregistrée.</p>
+              <div class="how-step-tips">
+                <div class="how-tip"><i class="fas fa-envelope"></i> Retrouvez toutes vos réservations dans votre espace <strong>Mes réservations</strong>.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Avantages -->
+      <h2 class="annex-section-title reveal">Pourquoi choisir FlyNow ?</h2>
+      <div class="how-advantages-grid reveal">
+        <div class="how-adv-card">
+          <i class="fas fa-tachometer-alt"></i>
+          <h4>Ultra-rapide</h4>
+          <p>Résultats en moins d'une seconde grâce à l'architecture edge Cloudflare.</p>
+        </div>
+        <div class="how-adv-card">
+          <i class="fas fa-tags"></i>
+          <h4>Prix transparents</h4>
+          <p>Aucun frais caché. Le prix affiché est le prix final.</p>
+        </div>
+        <div class="how-adv-card">
+          <i class="fas fa-mobile-alt"></i>
+          <h4>100% responsive</h4>
+          <p>Réservez depuis votre téléphone, tablette ou ordinateur.</p>
+        </div>
+        <div class="how-adv-card">
+          <i class="fas fa-user-shield"></i>
+          <h4>Données sécurisées</h4>
+          <p>Authentification JWT, mots de passe hachés PBKDF2-SHA256.</p>
+        </div>
+      </div>
+
+      <div class="annex-cta-block reveal">
+        <button class="btn btn-primary btn-lg" data-section="search">
+          <i class="fas fa-plane-departure" aria-hidden="true"></i> Commencer ma recherche
+        </button>
+        <button class="btn btn-outline" data-section="faq">
+          <i class="fas fa-question-circle" aria-hidden="true"></i> Voir la FAQ
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SECTION FAQ — Questions fréquentes
+       ====================================================== -->
+  <section id="section-faq" class="annex-section" style="display:none;" aria-labelledby="faq-title">
+    <div class="annex-hero faq-hero">
+      <div class="annex-hero-overlay"></div>
+      <div class="container">
+        <div class="annex-breadcrumb">
+          <button class="breadcrumb-link" data-section="home"><i class="fas fa-home"></i> Accueil</button>
+          <i class="fas fa-chevron-right breadcrumb-sep"></i>
+          <span>FAQ</span>
+        </div>
+        <h1 id="faq-title" class="annex-hero-title">
+          <i class="fas fa-question-circle" aria-hidden="true"></i>
+          Questions fréquentes
+        </h1>
+        <p class="annex-hero-sub">Tout ce que vous devez savoir sur FlyNow.</p>
+      </div>
+    </div>
+
+    <div class="container annex-body">
+
+      <!-- Barre de recherche FAQ -->
+      <div class="faq-search-wrap reveal">
+        <div class="faq-search-inner">
+          <i class="fas fa-search faq-search-icon"></i>
+          <input type="text" id="faq-search-input" class="faq-search-input" placeholder="Rechercher dans la FAQ…" autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- Catégories FAQ -->
+      <div class="faq-categories reveal">
+        <button class="faq-cat-btn active" data-cat="all">Toutes</button>
+        <button class="faq-cat-btn" data-cat="booking">Réservation</button>
+        <button class="faq-cat-btn" data-cat="payment">Paiement</button>
+        <button class="faq-cat-btn" data-cat="account">Compte</button>
+        <button class="faq-cat-btn" data-cat="flight">Vols</button>
+      </div>
+
+      <!-- Accordéon FAQ -->
+      <div class="faq-list reveal" id="faq-list">
+
+        <div class="faq-item" data-cat="booking">
+          <button class="faq-question" aria-expanded="false">
+            <span>Comment réserver un vol ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Utilisez le formulaire de recherche en haut de la page d'accueil ou depuis l'onglet <strong>Rechercher</strong>. Entrez votre ville de départ, votre destination et la date souhaitée, puis cliquez sur <strong>Rechercher</strong>. Sélectionnez ensuite le vol qui vous convient et suivez les étapes de réservation.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="account">
+          <button class="faq-question" aria-expanded="false">
+            <span>Dois-je créer un compte pour réserver ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Oui, un compte est nécessaire pour confirmer une réservation. Cela nous permet de vous retrouver vos billets et de gérer vos réservations depuis votre espace personnel. La création de compte est rapide et gratuite.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="payment">
+          <button class="faq-question" aria-expanded="false">
+            <span>Quels modes de paiement sont acceptés ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>FlyNow est un projet pédagogique : aucun paiement réel n'est collecté. Les réservations sont simulées pour démontrer le parcours complet d'une application de réservation de vols.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="booking">
+          <button class="faq-question" aria-expanded="false">
+            <span>Puis-je annuler ou modifier ma réservation ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Rendez-vous dans <strong>Mes réservations</strong> (menu ou profil). Vous pouvez y consulter le détail de chaque réservation. La gestion des modifications et annulations est disponible pour les réservations en statut <em>Confirmé</em>.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="flight">
+          <button class="faq-question" aria-expanded="false">
+            <span>Que signifie l'estimation CO₂ affichée sur chaque vol ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>FlyNow calcule une estimation de l'empreinte carbone de votre trajet en kg de CO₂, basée sur la durée du vol (×800 km/h) et un facteur moyen d'émission de 0,255 kg/km. C'est une estimation indicative pour vous aider à choisir en conscience.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="flight">
+          <button class="faq-question" aria-expanded="false">
+            <span>Quelle est la différence entre les classes de voyage ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p><strong>Économique</strong> : tarif de base, confort standard.<br>
+            <strong>Affaires</strong> : plus d'espace, services améliorés, prix ×1,8 environ.<br>
+            <strong>Première classe</strong> : expérience premium, services exclusifs, prix ×2,5 environ.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="account">
+          <button class="faq-question" aria-expanded="false">
+            <span>Comment supprimer mon compte ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Connectez-vous, allez dans <strong>Mon profil</strong> et faites défiler jusqu'au bas de la page. Le bouton <em>Supprimer mon compte</em> efface définitivement toutes vos données (compte + réservations) conformément au RGPD.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="account">
+          <button class="faq-question" aria-expanded="false">
+            <span>Mes données sont-elles sécurisées ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Oui. Les mots de passe sont hachés avec PBKDF2-SHA256 (100 000 itérations). Les sessions utilisent des tokens JWT signés. Les communications passent par HTTPS. Aucune donnée n'est partagée avec des tiers.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="payment">
+          <button class="faq-question" aria-expanded="false">
+            <span>Y a-t-il des frais cachés ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Non. FlyNow affiche toujours le prix total, taxes incluses. Le prix que vous voyez est le prix que vous payez (en conditions réelles). Aucun frais de service ni frais de réservation n'est ajouté.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="booking">
+          <button class="faq-question" aria-expanded="false">
+            <span>Combien de passagers puis-je réserver en une fois ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>La version actuelle permet de réserver jusqu'à 9 passagers par vol. Pour les groupes de plus de 10 personnes, contactez notre support via la page Contact.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CTA contact -->
+      <div class="faq-no-answer reveal">
+        <p>Vous n'avez pas trouvé votre réponse ?</p>
+        <button class="btn btn-primary" data-section="contact">
+          <i class="fas fa-envelope" aria-hidden="true"></i> Contacter le support
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SECTION CONTACT — Formulaire de contact
+       ====================================================== -->
+  <section id="section-contact" class="annex-section" style="display:none;" aria-labelledby="contact-title">
+    <div class="annex-hero contact-hero">
+      <div class="annex-hero-overlay"></div>
+      <div class="container">
+        <div class="annex-breadcrumb">
+          <button class="breadcrumb-link" data-section="home"><i class="fas fa-home"></i> Accueil</button>
+          <i class="fas fa-chevron-right breadcrumb-sep"></i>
+          <span>Contact</span>
+        </div>
+        <h1 id="contact-title" class="annex-hero-title">
+          <i class="fas fa-envelope-open-text" aria-hidden="true"></i>
+          Contactez-nous
+        </h1>
+        <p class="annex-hero-sub">Notre équipe vous répond sous 24h.</p>
+      </div>
+    </div>
+
+    <div class="container annex-body">
+      <div class="contact-layout">
+
+        <!-- Infos contact -->
+        <div class="contact-infos reveal">
+          <h2>On est là pour vous aider</h2>
+          <p class="contact-intro">Une question, une suggestion ou un problème technique ? Remplissez le formulaire et nous vous répondons rapidement.</p>
+
+          <div class="contact-info-list">
+            <div class="contact-info-item">
+              <div class="contact-info-icon"><i class="fas fa-clock"></i></div>
+              <div>
+                <strong>Temps de réponse</strong>
+                <span>Moins de 24h en jours ouvrés</span>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="contact-info-icon"><i class="fas fa-headset"></i></div>
+              <div>
+                <strong>Support disponible</strong>
+                <span>Lun–Ven, 9h–18h (CET)</span>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="contact-info-icon"><i class="fas fa-shield-alt"></i></div>
+              <div>
+                <strong>Données protégées</strong>
+                <span>Votre message est traité conformément au RGPD</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-social">
+            <a href="#" class="contact-social-link" aria-label="GitHub">
+              <i class="fab fa-github"></i>
+            </a>
+            <a href="#" class="contact-social-link" aria-label="LinkedIn">
+              <i class="fab fa-linkedin"></i>
+            </a>
+            <a href="#" class="contact-social-link" aria-label="Twitter">
+              <i class="fab fa-twitter"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="contact-form-wrap reveal">
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row-2col">
+              <div class="form-group">
+                <label for="contact-name" class="form-label">Nom complet <span aria-hidden="true">*</span></label>
+                <div class="input-with-icon">
+                  <i class="fas fa-user input-icon" aria-hidden="true"></i>
+                  <input type="text" id="contact-name" class="form-input" placeholder="Marie Dupont" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="contact-email" class="form-label">Adresse e-mail <span aria-hidden="true">*</span></label>
+                <div class="input-with-icon">
+                  <i class="fas fa-envelope input-icon" aria-hidden="true"></i>
+                  <input type="email" id="contact-email" class="form-input" placeholder="vous@exemple.fr" required />
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contact-subject" class="form-label">Sujet <span aria-hidden="true">*</span></label>
+              <div class="input-with-icon">
+                <i class="fas fa-tag input-icon" aria-hidden="true"></i>
+                <select id="contact-subject" class="form-input form-select" required>
+                  <option value="" disabled selected>Choisissez un sujet…</option>
+                  <option value="reservation">Problème de réservation</option>
+                  <option value="account">Problème de compte</option>
+                  <option value="payment">Question paiement</option>
+                  <option value="suggestion">Suggestion / Amélioration</option>
+                  <option value="bug">Signaler un bug</option>
+                  <option value="other">Autre</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contact-message" class="form-label">Message <span aria-hidden="true">*</span></label>
+              <textarea id="contact-message" class="form-input form-textarea" rows="5" placeholder="Décrivez votre demande…" required></textarea>
+              <div class="contact-char-count"><span id="contact-char-count">0</span>/500 caractères</div>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-group">
+                <input type="checkbox" id="contact-consent" required />
+                <span class="form-label-inline">J'accepte que mes données soient utilisées pour traiter ma demande.</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-full" id="btn-contact-submit">
+              <i class="fas fa-paper-plane" aria-hidden="true"></i> Envoyer le message
+            </button>
+            <div id="contact-success" class="contact-success-msg" style="display:none;">
+              <i class="fas fa-check-circle"></i> Message envoyé ! Nous vous répondrons sous 24h.
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SECTION AIRLINES — Compagnies partenaires
+       ====================================================== -->
+  <section id="section-airlines" class="annex-section" style="display:none;" aria-labelledby="airlines-title">
+    <div class="annex-hero airlines-hero">
+      <div class="annex-hero-overlay"></div>
+      <div class="container">
+        <div class="annex-breadcrumb">
+          <button class="breadcrumb-link" data-section="home"><i class="fas fa-home"></i> Accueil</button>
+          <i class="fas fa-chevron-right breadcrumb-sep"></i>
+          <span>Compagnies partenaires</span>
+        </div>
+        <h1 id="airlines-title" class="annex-hero-title">
+          <i class="fas fa-handshake" aria-hidden="true"></i>
+          Nos compagnies partenaires
+        </h1>
+        <p class="annex-hero-sub">8 compagnies sélectionnées pour leur fiabilité et leurs tarifs compétitifs.</p>
+      </div>
+    </div>
+
+    <div class="container annex-body">
+
+      <!-- Stats rapides -->
+      <div class="airlines-stats reveal">
+        <div class="airlines-stat"><strong>8</strong><span>Compagnies</span></div>
+        <div class="airlines-stat"><strong>17</strong><span>Destinations</span></div>
+        <div class="airlines-stat"><strong>38+</strong><span>Vols quotidiens</span></div>
+        <div class="airlines-stat"><strong>100%</strong><span>Fiables &amp; vérifiées</span></div>
+      </div>
+
+      <!-- Grille compagnies -->
+      <div class="airlines-grid reveal" id="airlines-grid">
+        <!-- Injecté par JS via renderAirlines() -->
+        <div class="airlines-loading">
+          <div class="airlines-skeleton"></div>
+          <div class="airlines-skeleton"></div>
+          <div class="airlines-skeleton"></div>
+          <div class="airlines-skeleton"></div>
+        </div>
+      </div>
+
+      <!-- Rejoindre réseau -->
+      <div class="airlines-join-block reveal">
+        <div class="airlines-join-inner">
+          <div class="airlines-join-icon"><i class="fas fa-plus-circle"></i></div>
+          <div>
+            <h3>Vous êtes une compagnie aérienne ?</h3>
+            <p>Rejoignez notre réseau et touchez des milliers de voyageurs. Partenariat simple, intégration rapide.</p>
+          </div>
+          <button class="btn btn-primary" data-section="contact">
+            <i class="fas fa-envelope" aria-hidden="true"></i> Nous contacter
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
 </main>
 
 <!-- ============================================================
@@ -1120,8 +1710,18 @@ app.get('*', (c) => {
         </div>
       </div>
       <div>
+        <div class="footer-col-title">Découvrir</div>
+        <div class="footer-links">
+          <button class="footer-link" data-section="about">À propos de FlyNow</button>
+          <button class="footer-link" data-section="how">Comment ça marche</button>
+          <button class="footer-link" data-section="airlines">Compagnies partenaires</button>
+          <button class="footer-link" data-section="faq">FAQ</button>
+        </div>
+      </div>
+      <div>
         <div class="footer-col-title">Informations</div>
         <div class="footer-links">
+          <button class="footer-link" data-section="contact">Contact &amp; Support</button>
           <button class="footer-link" id="footer-link-legal">Mentions légales</button>
           <button class="footer-link" id="footer-link-rgpd">Politique RGPD</button>
           <a href="/admin" class="footer-link" target="_blank" rel="noopener">Interface Admin</a>

@@ -92,7 +92,7 @@ async function api(path, options = {}) {
 /* ============================================================
    4. NAVIGATION SPA — showSection()
    ============================================================ */
-const SECTIONS = ['home', 'search', 'destinations', 'results', 'booking', 'bookings', 'profile', 'legal'];
+const SECTIONS = ['home', 'search', 'destinations', 'results', 'booking', 'bookings', 'profile', 'legal', 'about', 'how', 'faq', 'contact', 'airlines'];
 
 function showSection(name, options = {}) {
   if (!SECTIONS.includes(name)) return;
@@ -123,6 +123,9 @@ function showSection(name, options = {}) {
   if (name === 'profile')       loadProfile();
   if (name === 'home')          initHome();
   if (name === 'destinations')  loadDestinationsAll();
+  if (name === 'airlines')      renderAirlines();
+  if (name === 'faq')           initFaq();
+  if (name === 'contact')       initContactForm();
 
   // Ferme le menu mobile si ouvert
   closeMobileMenu();
@@ -2001,6 +2004,167 @@ async function handleDeleteAccount() {
 }
 
 /* ============================================================
+   17b. PAGES ANNEXES — about, how, faq, contact, airlines
+   ============================================================ */
+
+/* --- Nav dropdown desktop "Plus" --- */
+function initNavDropdown() {
+  const btn   = document.getElementById('nav-dropdown-btn');
+  const menu  = document.getElementById('nav-dropdown');
+  const wrap  = document.getElementById('nav-dropdown-wrap');
+  if (!btn || !menu) return;
+
+  const open  = () => { menu.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); };
+  const close = () => { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+
+  btn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.contains('open') ? close() : open(); });
+  document.addEventListener('click', (e) => { if (!wrap?.contains(e.target)) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+}
+
+/* --- FAQ accordéon + recherche + catégories --- */
+function initFaq() {
+  const list  = document.getElementById('faq-list');
+  const input = document.getElementById('faq-search-input');
+  if (!list) return;
+
+  // Accordéon
+  list.querySelectorAll('.faq-question').forEach(btn => {
+    if (btn.dataset.faqBound) return;
+    btn.dataset.faqBound = '1';
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      list.querySelectorAll('.faq-item.open').forEach(i => {
+        i.classList.remove('open');
+        i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  // Catégories
+  document.querySelectorAll('.faq-cat-btn').forEach(catBtn => {
+    if (catBtn.dataset.faqCatBound) return;
+    catBtn.dataset.faqCatBound = '1';
+    catBtn.addEventListener('click', () => {
+      document.querySelectorAll('.faq-cat-btn').forEach(b => b.classList.remove('active'));
+      catBtn.classList.add('active');
+      const cat = catBtn.dataset.cat;
+      filterFaq(cat, input?.value || '');
+    });
+  });
+
+  // Recherche
+  if (input && !input.dataset.faqSearchBound) {
+    input.dataset.faqSearchBound = '1';
+    input.addEventListener('input', () => {
+      const activeCat = document.querySelector('.faq-cat-btn.active')?.dataset.cat || 'all';
+      filterFaq(activeCat, input.value);
+    });
+  }
+}
+
+function filterFaq(cat, query) {
+  const q = query.toLowerCase().trim();
+  document.querySelectorAll('#faq-list .faq-item').forEach(item => {
+    const matchCat   = cat === 'all' || item.dataset.cat === cat;
+    const matchQuery = !q || item.textContent.toLowerCase().includes(q);
+    item.style.display = (matchCat && matchQuery) ? '' : 'none';
+  });
+}
+
+/* --- Contact form --- */
+function initContactForm() {
+  const form    = document.getElementById('contact-form');
+  const textarea = document.getElementById('contact-message');
+  const counter  = document.getElementById('contact-char-count');
+  if (!form || form.dataset.contactBound) return;
+  form.dataset.contactBound = '1';
+
+  // Compteur caractères
+  textarea?.addEventListener('input', () => {
+    const len = textarea.value.length;
+    if (counter) counter.textContent = len;
+    if (len > 500) textarea.value = textarea.value.slice(0, 500);
+  });
+
+  // Soumission simulée
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-contact-submit');
+    const success = document.getElementById('contact-success');
+    const consent = document.getElementById('contact-consent');
+    const name    = document.getElementById('contact-name')?.value.trim();
+    const email   = document.getElementById('contact-email')?.value.trim();
+    const subject = document.getElementById('contact-subject')?.value;
+    const msg     = textarea?.value.trim();
+
+    if (!name || !email || !subject || !msg) { showToast('Champs manquants', 'Veuillez remplir tous les champs obligatoires.', 'warning'); return; }
+    if (!consent?.checked) { showToast('Consentement requis', 'Veuillez accepter la politique de confidentialité.', 'warning'); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours…';
+    await new Promise(r => setTimeout(r, 1200)); // Simulation réseau
+    form.style.display = 'none';
+    if (success) success.style.display = 'flex';
+    showToast('Message envoyé !', 'Nous vous répondrons sous 24h.', 'success');
+  });
+}
+
+/* --- Compagnies partenaires --- */
+const AIRLINE_PROFILES = [
+  { name: 'Air France',        code: 'AF', color: '#002157', accent: '#e3000f', hub: 'Paris CDG',    routes: ['CDG→NCE','CDG→LYS','CDG→MRS','CDG→NTE'], note: 'Compagnie nationale française, membre SkyTeam.' },
+  { name: 'Lufthansa',         code: 'LH', color: '#05164d', accent: '#ffd700', hub: 'Frankfurt FRA', routes: ['CDG→FRA','CDG→MUC','CDG→DUS'],            note: 'Leader européen, alliance Star Alliance.' },
+  { name: 'British Airways',   code: 'BA', color: '#075aaa', accent: '#eb2226', hub: 'London LHR',   routes: ['CDG→LHR','CDG→LGW'],                       note: 'Porte-drapeau britannique, alliance Oneworld.' },
+  { name: 'Ryanair',           code: 'FR', color: '#073590', accent: '#f8b700', hub: 'Dublin DUB',   routes: ['CDG→BCN','CDG→MAD','CDG→LIS'],             note: 'Pionnier du low-cost européen.' },
+  { name: 'easyJet',           code: 'U2', color: '#ff6600', accent: '#ffffff', hub: 'London LTN',   routes: ['CDG→AMS','CDG→GVA','CDG→ZRH'],             note: 'Low-cost avec des options flexibles.' },
+  { name: 'Iberia',            code: 'IB', color: '#c60b1e', accent: '#ffd700', hub: 'Madrid MAD',   routes: ['CDG→MAD','CDG→BCN'],                       note: 'Compagnie nationale espagnole, alliance Oneworld.' },
+  { name: 'Swiss Int. Airlines',code:'LX', color: '#d20a11', accent: '#ffffff', hub: 'Zurich ZRH',   routes: ['CDG→ZRH','CDG→GVA'],                       note: 'Excellence suisse, alliance Star Alliance.' },
+  { name: 'KLM Royal Dutch',   code: 'KL', color: '#00a1de', accent: '#ffffff', hub: 'Amsterdam AMS',routes: ['CDG→AMS','CDG→DUB'],                       note: 'Plus ancienne compagnie en activité, SkyTeam.' },
+];
+
+function renderAirlines() {
+  const grid = document.getElementById('airlines-grid');
+  if (!grid || grid.dataset.rendered) return;
+  grid.dataset.rendered = '1';
+
+  const airlineColors = ['#1d4ed8','#0ea5e9','#7c3aed','#dc2626','#16a34a','#d97706','#db2777','#0891b2'];
+
+  grid.innerHTML = AIRLINE_PROFILES.map((a, i) => `
+    <div class="airline-card reveal" style="animation-delay:${i * 60}ms">
+      <div class="airline-card-header" style="background:${a.color}">
+        <div class="airline-card-logo" style="background:${a.accent};color:${a.color}">${a.code}</div>
+        <div class="airline-card-name">${a.name}</div>
+      </div>
+      <div class="airline-card-body">
+        <div class="airline-card-hub"><i class="fas fa-map-marker-alt"></i> Hub : <strong>${a.hub}</strong></div>
+        <p class="airline-card-note">${a.note}</p>
+        <div class="airline-card-routes">
+          ${a.routes.map(r => `<span class="airline-route-pill">${r}</span>`).join('')}
+        </div>
+      </div>
+      <div class="airline-card-footer">
+        <button class="btn btn-sm btn-outline" onclick="quickSearchByCode('${a.routes[0]}')">
+          <i class="fas fa-search"></i> Voir les vols
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  // Déclenche le scroll-reveal sur les nouvelles cartes
+  setTimeout(initScrollReveal, 50);
+}
+
+function quickSearchByCode(route) {
+  const [orig, dest] = route.split('→');
+  if (orig && dest) quickSearch(orig, dest);
+}
+
+/* ============================================================
    18. FOOTER — liens de navigation
    ============================================================ */
 function initFooter() {
@@ -2038,6 +2202,9 @@ async function init() {
 
   // Navigation
   initNav();
+
+  // Dropdown nav "Plus" (pages annexes)
+  initNavDropdown();
 
   // Modales auth
   initModals();
