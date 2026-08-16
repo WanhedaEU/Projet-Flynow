@@ -1624,7 +1624,7 @@ function renderFlights(flights) {
         <button class="btn ${isBest ? 'btn-success' : 'btn-primary'}"
                 style="margin-top:.6rem;width:100%;"
                 ${!seatsOk ? 'disabled aria-disabled="true"' : ''}
-                onclick='openBooking(${JSON.stringify(f)})'
+                onclick='openBooking(${f.id})'
                 aria-label="Réserver le vol ${esc(f.flight_number)} pour ${formatPrice(price)} par personne">
           ${seatsOk
             ? `<i class="fas fa-ticket-alt" aria-hidden="true"></i> ${isBest ? 'Réserver — Offre ⭐' : 'Réserver'}`
@@ -1679,7 +1679,18 @@ function initResultsControls() {
 /* ============================================================
    15. RÉSERVATION
    ============================================================ */
-function openBooking(flight) {
+function openBooking(idx) {
+  // Guard connexion — ouvre la modale login si non connecté
+  if (!State.user) {
+    openModal('login');
+    return;
+  }
+
+  // Récupère le vol depuis State.allFlights par son id (stable même après filtrage/tri)
+  const flightId = Number(idx);
+  const flight = State.allFlights.find(f => f.id === flightId);
+  if (!flight) return;
+
   State.selectedFlight = flight;
 
   // Préremplir email depuis user connecté
