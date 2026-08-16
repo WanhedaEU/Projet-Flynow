@@ -246,13 +246,13 @@ app.get('*', (c) => {
 
           <!-- Titre -->
           <h1 id="hero-title">
-            Voyagez plus loin,<br>
-            payez <span class="accent">moins cher</span>
+            Trouvez votre vol,<br>
+            réservez <span class="accent">en quelques clics</span>
           </h1>
 
           <p class="hero-subtitle">
-            Des centaines de vols comparés en temps réel. Réservez en quelques clics,
-            gérez vos voyages depuis votre espace personnel.
+            Application full-stack de réservation de vols — recherche en temps réel,
+            compte personnel sécurisé, gestion de vos réservations et annulations.
           </p>
 
           <!-- ── SEARCH CARD intégrée dans le hero ──────────── -->
@@ -472,94 +472,60 @@ app.get('*', (c) => {
     <!-- AVANTAGES -->
     <section class="features-section reveal" aria-labelledby="features-title">
       <div class="container">
-        <h2 id="features-title" class="section-title">Pourquoi choisir FlyNow ?</h2>
-        <p class="section-subtitle">Une plateforme pensée pour rendre votre voyage simple, rapide et serein.</p>
+        <h2 id="features-title" class="section-title">Ce que fait FlyNow</h2>
+        <p class="section-subtitle">Un projet full-stack complet : de la recherche de vols à la gestion sécurisée des réservations.</p>
         <div class="features-grid">
           <article class="feature-card" aria-labelledby="feat1-title">
-            <div class="feature-icon" aria-hidden="true"><i class="fas fa-search-dollar"></i></div>
-            <h3 id="feat1-title" class="feature-title">Comparaison en temps réel</h3>
-            <p class="feature-desc">Des centaines de vols comparés instantanément pour vous offrir les meilleures offres disponibles sur le marché.</p>
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-search"></i></div>
+            <h3 id="feat1-title" class="feature-title">Recherche de vols</h3>
+            <p class="feature-desc">Origine, destination, date, classe, passagers. Autocomplétion IATA et ville. Filtres par prix, durée, compagnie. Tri instantané en mémoire — sans rechargement.</p>
           </article>
           <article class="feature-card" aria-labelledby="feat2-title">
-            <div class="feature-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></div>
-            <h3 id="feat2-title" class="feature-title">Réservation sécurisée</h3>
-            <p class="feature-desc">Vos données personnelles sont chiffrées et protégées. Votre mot de passe n'est jamais stocké en clair.</p>
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-user-lock"></i></div>
+            <h3 id="feat2-title" class="feature-title">Authentification sécurisée</h3>
+            <p class="feature-desc">Inscription avec consentement RGPD explicite. Mots de passe hachés PBKDF2-SHA256 (100 000 itérations). Sessions JWT HS256 signées, valides 7 jours.</p>
           </article>
           <article class="feature-card" aria-labelledby="feat3-title">
-            <div class="feature-icon" aria-hidden="true"><i class="fas fa-mobile-alt"></i></div>
-            <h3 id="feat3-title" class="feature-title">100% responsive</h3>
-            <p class="feature-desc">Réservez depuis n'importe quel appareil — téléphone, tablette ou ordinateur — avec la même expérience fluide.</p>
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-ticket-alt"></i></div>
+            <h3 id="feat3-title" class="feature-title">Réservation réelle</h3>
+            <p class="feature-desc">Référence unique FN-2026-XXXXX générée côté serveur. Prix recalculé par le back-end. Sièges vérifiés et décrémentés en base D1 à chaque réservation confirmée.</p>
           </article>
           <article class="feature-card" aria-labelledby="feat4-title">
-            <div class="feature-icon" aria-hidden="true"><i class="fas fa-ticket-alt"></i></div>
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-list-check"></i></div>
             <h3 id="feat4-title" class="feature-title">Gestion des réservations</h3>
-            <p class="feature-desc">Consultez, gérez et annulez vos réservations depuis votre espace personnel à tout moment.</p>
+            <p class="feature-desc">Historique complet, de la plus récente à la plus ancienne. Annulation avec restitution des sièges et conservation de la trace pour la traçabilité.</p>
           </article>
           <article class="feature-card" aria-labelledby="feat5-title">
-            <div class="feature-icon" aria-hidden="true"><i class="fas fa-sliders-h"></i></div>
-            <h3 id="feat5-title" class="feature-title">Filtres avancés</h3>
-            <p class="feature-desc">Filtrez par prix, durée, compagnie ou horaire pour trouver exactement le vol qui vous convient.</p>
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-database"></i></div>
+            <h3 id="feat5-title" class="feature-title">Base de données relationnelle</h3>
+            <p class="feature-desc">3 tables SQLite (users, flights, bookings), clés étrangères, contraintes d'intégrité, ON DELETE CASCADE, index sur les colonnes les plus interrogées.</p>
           </article>
           <article class="feature-card" aria-labelledby="feat6-title">
-            <div class="feature-icon" aria-hidden="true"><i class="fas fa-user-shield"></i></div>
-            <h3 id="feat6-title" class="feature-title">Conforme RGPD</h3>
-            <p class="feature-desc">Droit à l'effacement, consentement explicite, suppression complète de votre compte sur simple demande.</p>
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-balance-scale"></i></div>
+            <h3 id="feat6-title" class="feature-title">RGPD &amp; accessibilité</h3>
+            <p class="feature-desc">Consentement obligatoire à l'inscription, droit à l'effacement (suppression en cascade). HTML sémantique, skip link, :focus-visible, prefers-reduced-motion.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- TÉMOIGNAGES -->
-    <section class="reviews-section reveal" aria-labelledby="reviews-title">
+    <!-- BANDEAU PROJET DWWM -->
+    <section class="dwwm-banner-section reveal" aria-labelledby="dwwm-banner-title">
       <div class="container">
-        <h2 id="reviews-title" class="section-title">Ce que disent nos voyageurs</h2>
-        <div class="reviews-grid">
-          <article class="review-card" aria-labelledby="review1-author">
-            <div class="review-stars" aria-label="5 étoiles sur 5">
-              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-            </div>
-            <p class="review-text">« Interface très claire, j'ai réservé mon vol Paris–Barcelone en moins de 3 minutes. Les filtres par compagnie et par prix sont vraiment pratiques. »</p>
-            <div class="review-author">
-              <div class="review-avatar" aria-hidden="true">S</div>
-              <div>
-                <div class="review-name" id="review1-author">Sophie M.</div>
-                <div class="review-since">Voyageuse régulière</div>
-              </div>
-            </div>
-          </article>
-          <article class="review-card" aria-labelledby="review2-author">
-            <div class="review-stars" aria-label="5 étoiles sur 5">
-              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-            </div>
-            <p class="review-text">« J'ai apprécié la transparence des prix et la rapidité de confirmation. Mon billet pour Tokyo était disponible à un tarif imbattable. »</p>
-            <div class="review-author">
-              <div class="review-avatar" aria-hidden="true">T</div>
-              <div>
-                <div class="review-name" id="review2-author">Thomas R.</div>
-                <div class="review-since">Voyageur d'affaires</div>
-              </div>
-            </div>
-          </article>
-          <article class="review-card" aria-labelledby="review3-author">
-            <div class="review-stars" aria-label="4 étoiles sur 5">
-              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
-            </div>
-            <p class="review-text">« L'annulation de ma réservation a été immédiate et sans tracas. Les sièges ont été restitués automatiquement. Très bonne gestion. »</p>
-            <div class="review-author">
-              <div class="review-avatar" aria-hidden="true">A</div>
-              <div>
-                <div class="review-name" id="review3-author">Amélie K.</div>
-                <div class="review-since">Cliente depuis 2024</div>
-              </div>
-            </div>
-          </article>
-        </div>
-        <div class="reviews-global">
-          <div class="reviews-score">4.8 / 5</div>
-          <div class="review-stars" style="justify-content:center;margin:.5rem 0;" aria-hidden="true">
-            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+        <div class="dwwm-banner">
+          <div class="dwwm-banner-icon"><i class="fas fa-graduation-cap"></i></div>
+          <div class="dwwm-banner-text">
+            <h2 id="dwwm-banner-title">Projet DWWM — Session 2026</h2>
+            <p>FlyNow est le projet présenté par <strong>Adam Belhassan Coenne</strong> pour l'obtention du Titre Professionnel <strong>Développeur Web et Web Mobile</strong> — Educatel Skill and you, 23/06/2026. Il couvre l'ensemble des compétences front-end et back-end du référentiel.</p>
           </div>
-          <div class="reviews-count">Basé sur les retours de nos utilisateurs</div>
+          <div class="dwwm-banner-actions">
+            <button class="btn btn-primary" data-section="about">
+              <i class="fas fa-user-graduate" aria-hidden="true"></i> À propos
+            </button>
+            <button class="btn btn-outline" data-section="how">
+              <i class="fas fa-layer-group" aria-hidden="true"></i> Architecture
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -1264,15 +1230,53 @@ app.get('*', (c) => {
   <section id="section-legal" class="legal-section" style="display:none;" aria-labelledby="legal-title">
     <div class="container">
       <div class="legal-content">
-        <h2 id="legal-title">Mentions légales & Politique de confidentialité</h2>
-        <h3>Éditeur</h3>
-        <p>FlyNow est un projet pédagogique réalisé dans le cadre du titre professionnel Développeur Web et Web Mobile. Il ne constitue pas une offre commerciale réelle.</p>
+        <h2 id="legal-title">Mentions légales &amp; Politique de confidentialité</h2>
+
+        <h3>Éditeur du projet</h3>
+        <p>FlyNow est un <strong>projet pédagogique</strong> réalisé par <strong>Belhassan Coenne Adam</strong> dans le cadre du Titre Professionnel <em>Développeur Web et Web Mobile (DWWM)</em> — session 2026, centre de formation Educatel Skill and you. Il ne constitue pas une offre commerciale réelle de réservation de vols.</p>
+        <ul>
+          <li><strong>Auteur</strong> : Belhassan Coenne Adam</li>
+          <li><strong>Formation</strong> : DWWM — Educatel Skill and you</li>
+          <li><strong>Date de soutenance</strong> : 23/06/2026</li>
+          <li><strong>Hébergement</strong> : Cloudflare Workers / Pages (edge serverless)</li>
+          <li><strong>Code source</strong> : versionné sur Git / GitHub</li>
+        </ul>
+
         <h3>Données personnelles (RGPD)</h3>
-        <p>Les données collectées (nom, e-mail, réservations) sont utilisées exclusivement pour le fonctionnement de l'application démo. Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et d'effacement de vos données. Pour exercer ce droit, utilisez la fonction « Supprimer mon compte » dans votre profil.</p>
-        <h3>Cookies</h3>
-        <p>FlyNow utilise uniquement des cookies strictement nécessaires au fonctionnement de l'application (jeton d'authentification stocké en localStorage). Aucun cookie de tracking ou publicitaire n'est utilisé.</p>
-        <h3>Sécurité</h3>
-        <p>Les mots de passe sont hachés via PBKDF2-SHA256 (100 000 itérations). Les communications sont sécurisées par HTTPS. Les accès aux données sont contrôlés par authentification JWT.</p>
+        <p>Conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679), les dispositions suivantes sont appliquées :</p>
+        <ul>
+          <li><strong>Consentement explicite</strong> : lors de l'inscription, l'utilisateur doit cocher une case acceptant la politique de confidentialité. Le compte ne peut pas être créé sans ce consentement. La date du consentement est enregistrée en base de données (<code>gdpr_consent_at</code>).</li>
+          <li><strong>Données collectées</strong> : nom, adresse e-mail, mot de passe (jamais en clair), et les données de réservations (vol, classe, nombre de sièges, référence). Aucune donnée bancaire n'est collectée.</li>
+          <li><strong>Droit à l'effacement</strong> : depuis "Mon profil", l'utilisateur peut supprimer définitivement son compte. Cette suppression entraîne automatiquement la suppression de toutes ses réservations via la contrainte SQL <code>ON DELETE CASCADE</code>.</li>
+          <li><strong>Finalité</strong> : les données sont utilisées exclusivement pour le fonctionnement de l'application (authentification, affichage des réservations, statistiques personnelles).</li>
+          <li><strong>Partage</strong> : aucune donnée n'est transmise à des tiers.</li>
+        </ul>
+
+        <h3>Sécurité des données</h3>
+        <ul>
+          <li><strong>Mots de passe</strong> : hachés avec PBKDF2-SHA256, 100 000 itérations, sel aléatoire de 16 octets. Jamais stockés en clair, jamais déchiffrables.</li>
+          <li><strong>Authentification</strong> : jetons JWT signés HMAC-SHA256 (HS256), expiration à 7 jours. Vérifiés par un middleware <code>requireAuth</code> sur toutes les routes sensibles.</li>
+          <li><strong>Injections SQL</strong> : toutes les requêtes sont paramétrées (méthode <code>.bind()</code> de l'API D1). Aucune concaténation directe de données utilisateur dans les requêtes SQL.</li>
+          <li><strong>Validation</strong> : toutes les données sont revalidées côté serveur, indépendamment de la validation côté client.</li>
+          <li><strong>Transport</strong> : communications sécurisées par HTTPS (Cloudflare).</li>
+          <li><strong>Énumération</strong> : un message d'erreur générique est renvoyé à la connexion (même si l'e-mail n'existe pas), pour éviter la divulgation d'informations sur les comptes existants.</li>
+        </ul>
+
+        <h3>Cookies et stockage local</h3>
+        <p>FlyNow utilise uniquement le <strong>localStorage</strong> du navigateur pour conserver le jeton JWT de session entre les visites. Aucun cookie de tracking, publicitaire ou analytique n'est utilisé. Un bandeau d'information s'affiche à la première visite pour informer l'utilisateur. Son choix est mémorisé dans <code>localStorage</code>.</p>
+
+        <h3>Périmètre de l'application</h3>
+        <p>Les fonctionnalités suivantes sont <strong>hors périmètre</strong> de la version actuelle et ne sont pas implémentées :</p>
+        <ul>
+          <li>Paiement en ligne (prévu avec Stripe dans une version ultérieure)</li>
+          <li>Envoi d'e-mails de confirmation (prévu avec un service type Mailhog/SMTP)</li>
+          <li>Vols aller-retour avec correspondances réelles</li>
+        </ul>
+        <p>Ces choix délibérés ont permis de livrer un périmètre fonctionnel complet plutôt qu'un ensemble de fonctionnalités à moitié terminées.</p>
+
+        <h3>Accessibilité</h3>
+        <p>FlyNow a été développé avec des exigences d'accessibilité (RGAA) : balises HTML5 sémantiques, labels associés à chaque champ, <code>aria-hidden</code> sur les éléments décoratifs, lien d'évitement (<em>skip link</em>), <code>:focus-visible</code> visible, media queries <code>prefers-contrast: high</code> et <code>prefers-reduced-motion: reduce</code>.</p>
+
         <div style="margin-top:2rem;">
           <button class="btn btn-outline" id="btn-back-from-legal">
             <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour
@@ -1295,89 +1299,149 @@ app.get('*', (c) => {
           <span>À propos</span>
         </div>
         <h1 id="about-title" class="annex-hero-title">
-          <i class="fas fa-plane-departure" aria-hidden="true"></i>
+          <i class="fas fa-user-astronaut" aria-hidden="true"></i>
           À propos de FlyNow
         </h1>
-        <p class="annex-hero-sub">La plateforme de réservation qui met le voyageur au centre.</p>
+        <p class="annex-hero-sub">Un projet de fin de formation DWWM — du maquettage au déploiement en production.</p>
       </div>
     </div>
 
     <div class="container annex-body">
 
-      <!-- Mission -->
+      <!-- Biographie Adam -->
       <div class="about-mission-block reveal">
-        <div class="about-mission-icon"><i class="fas fa-bullseye"></i></div>
+        <div class="about-mission-icon"><i class="fas fa-user-graduate"></i></div>
         <div class="about-mission-text">
-          <h2>Notre mission</h2>
-          <p>FlyNow est né d'une conviction simple : réserver un vol ne devrait jamais être une corvée. Nous combinons données en temps réel, interface épurée et prix transparents pour vous offrir la meilleure expérience de voyage.</p>
+          <h2>Le créateur du projet</h2>
+          <p>Je m'appelle <strong>Adam Belhassan Coenne</strong>, j'ai 19 ans et je suis passionné d'informatique. Mon installation au Maroc a été l'occasion de transformer cette passion en projet concret : j'ai saisi cette opportunité pour me former à distance au développement web, un domaine qui me tient particulièrement à cœur.</p>
+          <p style="margin-top:1rem">J'ai délibérément choisi une formation professionnelle plutôt qu'un cursus scolaire classique — apprendre en faisant, à mon rythme, un métier que j'aime et dans lequel je compte évoluer. FlyNow est le projet que je présente pour l'obtention du <strong>Titre Professionnel Développeur Web et Web Mobile (DWWM)</strong> — session 2026, centre Educatel Skill and you.</p>
         </div>
       </div>
 
-      <!-- Chiffres clés -->
+      <!-- Genèse du projet -->
+      <div class="about-genesis-block reveal">
+        <h2 class="annex-section-title">Genèse du projet</h2>
+        <div class="about-genesis-timeline">
+          <div class="genesis-step">
+            <div class="genesis-icon" style="background:linear-gradient(135deg,#f97316,#fbbf24)"><i class="fas fa-paint-brush"></i></div>
+            <div class="genesis-content">
+              <h4>Version 1 — Pure front-end</h4>
+              <p>FlyNow n'est pas né pour l'examen. À l'origine, c'était un projet purement front-end réalisé durant ma période en entreprise : une interface de réservation de vols, agréable visuellement, mais dont toutes les données étaient simulées. Les vols étaient codés en dur dans un fichier JavaScript, les "réservations" ne menaient nulle part, et un rafraîchissement de la page suffisait à tout effacer. C'était une vitrine, pas une application.</p>
+            </div>
+          </div>
+          <div class="genesis-step">
+            <div class="genesis-icon" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)"><i class="fas fa-server"></i></div>
+            <div class="genesis-content">
+              <h4>Version 2 — Transformation full-stack</h4>
+              <p>Cette limite m'a laissé un sentiment d'inachevé. Une interface ne devient une véritable application que lorsqu'elle s'appuie sur un serveur et une base de données capables de mémoriser ce que font les utilisateurs. C'est exactement la compétence que la formation m'a apportée. J'ai décidé de reprendre FlyNow pour le transformer en application full-stack — repartir d'une base existante m'a semblé fidèle à la réalité du métier, où l'on hérite très souvent d'un code à faire évoluer.</p>
+            </div>
+          </div>
+          <div class="genesis-step">
+            <div class="genesis-icon" style="background:linear-gradient(135deg,#059669,#10b981)"><i class="fas fa-cloud-upload-alt"></i></div>
+            <div class="genesis-content">
+              <h4>Version actuelle — Déployé en production</h4>
+              <p>Les données ne sont plus inventées par le navigateur ; elles proviennent d'un vrai serveur Hono, stockées durablement dans Cloudflare D1. Les actions des utilisateurs — création de compte, connexion, réservation, annulation — ont désormais des conséquences réelles et persistantes. Le tout déployé sur l'infrastructure Cloudflare Workers, accessible publiquement.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perspectives -->
+      <div class="about-perspectives-block reveal">
+        <div class="about-persp-icon"><i class="fas fa-rocket"></i></div>
+        <div class="about-persp-text">
+          <h2>Perspectives d'évolution</h2>
+          <p>Ce diplôme représente pour moi une première étape. Deux voies m'attirent particulièrement pour la suite : <strong>l'intelligence artificielle</strong> — qui transforme en profondeur la manière de concevoir les applications — et <strong>la cybersécurité</strong>, un enjeu central du métier auquel j'ai pris goût en travaillant sur la sécurité de FlyNow.</p>
+          <div class="about-persp-tags">
+            <span class="persp-tag"><i class="fas fa-brain"></i> Intelligence Artificielle</span>
+            <span class="persp-tag"><i class="fas fa-shield-alt"></i> Cybersécurité</span>
+            <span class="persp-tag"><i class="fas fa-credit-card"></i> Paiement Stripe (prochaine version)</span>
+            <span class="persp-tag"><i class="fas fa-envelope"></i> E-mails de confirmation</span>
+            <span class="persp-tag"><i class="fas fa-lock"></i> JWT en secret d'environnement</span>
+            <span class="persp-tag"><i class="fas fa-database"></i> Transactions atomiques D1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chiffres clés du projet -->
+      <h2 class="annex-section-title reveal">Le projet en chiffres</h2>
       <div class="about-stats-grid reveal">
         <div class="about-stat-card">
           <div class="about-stat-number">38<span>+</span></div>
-          <div class="about-stat-label">Vols disponibles</div>
+          <div class="about-stat-label">Vols en base D1</div>
         </div>
         <div class="about-stat-card">
-          <div class="about-stat-number">17</div>
-          <div class="about-stat-label">Destinations</div>
+          <div class="about-stat-number">3</div>
+          <div class="about-stat-label">Tables SQL (users, flights, bookings)</div>
         </div>
         <div class="about-stat-card">
           <div class="about-stat-number">8</div>
-          <div class="about-stat-label">Compagnies partenaires</div>
+          <div class="about-stat-label">Compagnies référencées</div>
         </div>
         <div class="about-stat-card">
-          <div class="about-stat-number">100<span>%</span></div>
-          <div class="about-stat-label">Transparent sur les prix</div>
-        </div>
-      </div>
-
-      <!-- Valeurs -->
-      <h2 class="annex-section-title reveal">Nos valeurs</h2>
-      <div class="about-values-grid reveal">
-        <div class="about-value-card">
-          <div class="about-value-icon" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)"><i class="fas fa-shield-alt"></i></div>
-          <h3>Confiance</h3>
-          <p>Données sécurisées (PBKDF2 + JWT), prix affichés sans surprises, aucun frais caché.</p>
-        </div>
-        <div class="about-value-card">
-          <div class="about-value-icon" style="background:linear-gradient(135deg,#059669,#10b981)"><i class="fas fa-leaf"></i></div>
-          <h3>Éco-responsabilité</h3>
-          <p>Estimation CO₂ affichée sur chaque vol pour vous aider à choisir en conscience.</p>
-        </div>
-        <div class="about-value-card">
-          <div class="about-value-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)"><i class="fas fa-bolt"></i></div>
-          <h3>Rapidité</h3>
-          <p>Recherche instantanée grâce à Cloudflare Workers — résultats en moins d'une seconde.</p>
-        </div>
-        <div class="about-value-card">
-          <div class="about-value-icon" style="background:linear-gradient(135deg,#d97706,#fbbf24)"><i class="fas fa-heart"></i></div>
-          <h3>Accessibilité</h3>
-          <p>Interface pensée pour tous — clavier, lecteurs d'écran, contrastes WCAG AA.</p>
+          <div class="about-stat-number">4</div>
+          <div class="about-stat-label">Scénarios de test Postman</div>
         </div>
       </div>
 
       <!-- Stack technique -->
       <div class="about-tech-block reveal">
-        <h2>La tech derrière FlyNow</h2>
-        <p>Un projet fullstack moderne, déployé à la pointe de l'edge computing :</p>
+        <h2>La stack technique</h2>
+        <p>Un choix guidé par la cohérence avec mes acquis de formation, la modernité, et l'adéquation avec la contrainte d'hébergement serverless :</p>
         <div class="about-tech-pills">
+          <span class="tech-pill"><i class="fab fa-html5"></i> HTML5 sémantique</span>
+          <span class="tech-pill"><i class="fab fa-css3-alt"></i> CSS3 + Flexbox + Grid</span>
+          <span class="tech-pill"><i class="fab fa-js"></i> JavaScript ES6+ vanilla</span>
           <span class="tech-pill"><i class="fas fa-fire"></i> Hono Framework</span>
-          <span class="tech-pill"><i class="fas fa-cloud"></i> Cloudflare Workers</span>
-          <span class="tech-pill"><i class="fas fa-database"></i> D1 SQLite</span>
           <span class="tech-pill"><i class="fas fa-code"></i> TypeScript</span>
-          <span class="tech-pill"><i class="fas fa-lock"></i> PBKDF2 + JWT</span>
-          <span class="tech-pill"><i class="fab fa-github"></i> Open Source</span>
+          <span class="tech-pill"><i class="fas fa-cloud"></i> Cloudflare Workers</span>
+          <span class="tech-pill"><i class="fas fa-database"></i> Cloudflare D1 / SQLite</span>
+          <span class="tech-pill"><i class="fas fa-lock"></i> PBKDF2-SHA256 (100k itérations)</span>
+          <span class="tech-pill"><i class="fas fa-key"></i> JWT HS256</span>
+          <span class="tech-pill"><i class="fab fa-github"></i> Git + GitHub</span>
+          <span class="tech-pill"><i class="fas fa-drafting-compass"></i> Figma (maquettes)</span>
+          <span class="tech-pill"><i class="fas fa-vial"></i> Postman (tests API)</span>
+        </div>
+      </div>
+
+      <!-- Compétences DWWM couvertes -->
+      <div class="about-dwwm-block reveal">
+        <h2>Compétences DWWM couvertes</h2>
+        <p>Le projet couvre l'ensemble des compétences des deux activités types du référentiel :</p>
+        <div class="dwwm-grid">
+          <div class="dwwm-card dwwm-frontend">
+            <h4><i class="fas fa-desktop"></i> Front-end</h4>
+            <ul>
+              <li>Structure HTML sémantique et accessible (RGAA)</li>
+              <li>Design system CSS traduit en variables :root</li>
+              <li>Responsive mobile-first (Flexbox, Grid, media queries)</li>
+              <li>SPA avec gestion d'état JS vanille</li>
+              <li>Appels asynchrones API Fetch + async/await</li>
+              <li>Validation des saisies + toasts de retour utilisateur</li>
+              <li>Indicateur de force mot de passe en temps réel</li>
+            </ul>
+          </div>
+          <div class="dwwm-card dwwm-backend">
+            <h4><i class="fas fa-server"></i> Back-end</h4>
+            <ul>
+              <li>API REST modulaire (3 ressources : /auth, /flights, /bookings)</li>
+              <li>Conception BDD : dictionnaire, MCD, schéma physique, index</li>
+              <li>Requêtes SQL paramétrées (protection injection)</li>
+              <li>Hachage PBKDF2-SHA256 (Web Crypto API)</li>
+              <li>Authentification JWT HS256 + middleware requireAuth</li>
+              <li>Validation systématique côté serveur (422, 409, 401)</li>
+              <li>RGPD : consentement explicite + suppression en cascade</li>
+            </ul>
+          </div>
         </div>
       </div>
 
       <div class="annex-cta-block reveal">
-        <button class="btn btn-primary btn-lg" data-section="search">
-          <i class="fas fa-search" aria-hidden="true"></i> Rechercher un vol
+        <button class="btn btn-primary btn-lg" data-section="how">
+          <i class="fas fa-route" aria-hidden="true"></i> Voir l'architecture
         </button>
-        <button class="btn btn-outline" data-section="how">
-          <i class="fas fa-question-circle" aria-hidden="true"></i> Comment ça marche ?
+        <button class="btn btn-outline" data-section="search">
+          <i class="fas fa-search" aria-hidden="true"></i> Essayer FlyNow
         </button>
       </div>
 
@@ -1397,16 +1461,57 @@ app.get('*', (c) => {
           <span>Comment ça marche</span>
         </div>
         <h1 id="how-title" class="annex-hero-title">
-          <i class="fas fa-route" aria-hidden="true"></i>
-          Comment ça marche ?
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          Architecture &amp; Fonctionnement
         </h1>
-        <p class="annex-hero-sub">Réservez votre vol en 3 étapes simples — en moins de 2 minutes.</p>
+        <p class="annex-hero-sub">Une SPA client-serveur full-stack — de l'interface au déploiement edge.</p>
       </div>
     </div>
 
     <div class="container annex-body">
 
-      <!-- Étapes principales -->
+      <!-- Architecture globale -->
+      <div class="how-archi-intro reveal">
+        <h2>L'architecture client-serveur</h2>
+        <p>FlyNow repose sur une architecture <strong>client-serveur classique</strong> avec une API REST. L'application est découpée en deux parties qui communiquent par le réseau : d'un côté le <em>client</em> (SPA dans le navigateur), de l'autre le <em>serveur</em> (Hono sur Cloudflare Workers). Le client ne touche jamais directement à la base de données — il passe systématiquement par l'API. Cette séparation centralise la sécurité côté serveur.</p>
+        <div class="archi-diagram">
+          <div class="archi-box archi-client">
+            <i class="fas fa-desktop"></i>
+            <strong>Client — SPA</strong>
+            <span>HTML + CSS + JS ES6+ vanilla</span>
+            <span>showSection() · api() · renderFlights()</span>
+          </div>
+          <div class="archi-arrow">
+            <div class="archi-arrow-line"></div>
+            <div class="archi-arrow-labels">
+              <span>→ Requêtes HTTP (Fetch API)</span>
+              <span>← Réponses JSON</span>
+            </div>
+          </div>
+          <div class="archi-box archi-server">
+            <i class="fas fa-fire"></i>
+            <strong>Serveur — Hono + TypeScript</strong>
+            <span>/api/auth · /api/flights · /api/bookings</span>
+            <span>Cloudflare Workers (edge serverless)</span>
+          </div>
+          <div class="archi-arrow">
+            <div class="archi-arrow-line"></div>
+            <div class="archi-arrow-labels">
+              <span>→ SQL préparé (binding DB)</span>
+              <span>← Résultats typés</span>
+            </div>
+          </div>
+          <div class="archi-box archi-db">
+            <i class="fas fa-database"></i>
+            <strong>Cloudflare D1</strong>
+            <span>SQLite distribué</span>
+            <span>users · flights · bookings</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parcours utilisateur — étapes -->
+      <h2 class="annex-section-title reveal">Parcours utilisateur en 4 étapes</h2>
       <div class="how-steps-vertical reveal">
 
         <div class="how-step">
@@ -1415,10 +1520,10 @@ app.get('*', (c) => {
           <div class="how-step-content">
             <div class="how-step-icon"><i class="fas fa-search"></i></div>
             <div class="how-step-text">
-              <h3>Recherchez votre vol</h3>
-              <p>Entrez votre origine, destination et date de départ. FlyNow interroge notre base en temps réel et vous présente tous les vols disponibles, triés par pertinence.</p>
+              <h3>Recherche de vols</h3>
+              <p>Entrez votre origine, destination, date de départ, classe de cabine et nombre de passagers. L'autocomplétion fonctionne sur le code IATA <em>et</em> sur le nom de la ville (ex : "Paris" ou "CDG"). Le serveur ne renvoie que les vols avec suffisamment de sièges disponibles dans la classe demandée.</p>
               <div class="how-step-tips">
-                <div class="how-tip"><i class="fas fa-lightbulb"></i> Astuce : testez des dates flexibles pour trouver le meilleur tarif.</div>
+                <div class="how-tip"><i class="fas fa-filter"></i> Filtrez par compagnie, prix max, durée max. Triez par prix, durée ou heure de départ — sans rechargement.</div>
               </div>
             </div>
           </div>
@@ -1428,12 +1533,12 @@ app.get('*', (c) => {
           <div class="how-step-number">2</div>
           <div class="how-step-connector"></div>
           <div class="how-step-content">
-            <div class="how-step-icon"><i class="fas fa-filter"></i></div>
+            <div class="how-step-icon"><i class="fas fa-user-plus"></i></div>
             <div class="how-step-text">
-              <h3>Comparez et choisissez</h3>
-              <p>Filtrez par prix, durée ou compagnie. Chaque carte affiche le prix, l'empreinte CO₂ estimée, les horaires et une barre de prix relative pour situer l'offre en un coup d'œil.</p>
+              <h3>Création de compte &amp; connexion</h3>
+              <p>Un compte est nécessaire pour réserver. À l'inscription, vous fournissez un nom, un e-mail et un mot de passe, et acceptez explicitement la politique de confidentialité (RGPD). Le mot de passe n'est jamais stocké en clair : il est dérivé avec <strong>PBKDF2-SHA256</strong> (100 000 itérations + sel aléatoire). À la connexion, un <strong>JWT signé HS256</strong> est émis, valide 7 jours.</p>
               <div class="how-step-tips">
-                <div class="how-tip"><i class="fas fa-star"></i> Les vols marqués <strong>Meilleur prix</strong> sont le rapport qualité/prix optimal.</div>
+                <div class="how-tip"><i class="fas fa-shield-alt"></i> Un indicateur de force du mot de passe vous guide en temps réel à l'inscription.</div>
               </div>
             </div>
           </div>
@@ -1441,49 +1546,86 @@ app.get('*', (c) => {
 
         <div class="how-step">
           <div class="how-step-number">3</div>
-          <div class="how-step-connector how-step-connector--last"></div>
+          <div class="how-step-connector"></div>
           <div class="how-step-content">
             <div class="how-step-icon"><i class="fas fa-ticket-alt"></i></div>
             <div class="how-step-text">
-              <h3>Réservez et partez !</h3>
-              <p>Sélectionnez votre vol, choisissez votre classe (Économique, Affaires, Première), renseignez vos informations passager et confirmez. Votre réservation est immédiatement enregistrée.</p>
+              <h3>Réservation</h3>
+              <p>Choisissez votre vol et renseignez les informations du passager (prénom, nom, e-mail, classe, nombre de sièges). Le serveur <em>recalcule</em> le prix total — il ne fait jamais confiance au prix transmis par le client. Il vérifie la disponibilité des sièges, crée la réservation avec une référence unique (format <code>FN-2026-XXXXX</code>), et décrémente les sièges sur le vol.</p>
               <div class="how-step-tips">
-                <div class="how-tip"><i class="fas fa-envelope"></i> Retrouvez toutes vos réservations dans votre espace <strong>Mes réservations</strong>.</div>
+                <div class="how-tip"><i class="fas fa-bolt"></i> La réservation apparaît immédiatement dans "Mes réservations".</div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="how-step-number">4</div>
+          <div class="how-step-connector how-step-connector--last"></div>
+          <div class="how-step-content">
+            <div class="how-step-icon"><i class="fas fa-list-alt"></i></div>
+            <div class="how-step-text">
+              <h3>Gestion des réservations</h3>
+              <p>Depuis "Mes réservations", consultez toutes vos réservations classées de la plus récente à la plus ancienne. Annulez une réservation confirmée : le serveur la marque comme "annulée" (les données sont conservées pour la traçabilité) et <em>restitue</em> les sièges au vol. Depuis "Mon profil", accédez à vos statistiques personnelles et supprimez définitivement votre compte (suppression en cascade des réservations — RGPD).</p>
             </div>
           </div>
         </div>
 
       </div>
 
+      <!-- Points techniques clés -->
+      <h2 class="annex-section-title reveal">Choix techniques documentés</h2>
+      <div class="how-tech-choices reveal">
+        <div class="how-tech-choice">
+          <div class="how-tc-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)"><i class="fas fa-js"></i></div>
+          <h4>JS vanilla — pas de framework front-end</h4>
+          <p>Ce choix réfléchi démontre la maîtrise des fondamentaux : manipulation du DOM, gestion des événements, appels async/await et API Fetch, sans masquer ces mécanismes derrière une abstraction.</p>
+        </div>
+        <div class="how-tech-choice">
+          <div class="how-tc-icon" style="background:linear-gradient(135deg,#d97706,#f59e0b)"><i class="fas fa-lock"></i></div>
+          <h4>PBKDF2 au lieu de bcrypt</h4>
+          <p>bcrypt dépend de modules natifs Node.js indisponibles dans Cloudflare Workers. PBKDF2, disponible via la Web Crypto API native, offre les mêmes garanties : lenteur délibérée + sel aléatoire.</p>
+        </div>
+        <div class="how-tech-choice">
+          <div class="how-tc-icon" style="background:linear-gradient(135deg,#059669,#10b981)"><i class="fas fa-database"></i></div>
+          <h4>D1 SQLite au lieu de PostgreSQL</h4>
+          <p>D1 s'intègre nativement à Cloudflare Workers via un binding — pas de connexion réseau à gérer. Pour un projet de cette taille en serverless, D1 offre la simplicité d'un fichier SQLite tout en restant un vrai SGBDR relationnel.</p>
+        </div>
+        <div class="how-tech-choice">
+          <div class="how-tc-icon" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)"><i class="fas fa-code"></i></div>
+          <h4>TypeScript côté serveur</h4>
+          <p>TypeScript ajoute un système de types : l'interface FlightRow décrit précisément la structure d'un vol et détecte les erreurs dès l'écriture du code. Sur un projet manipulant beaucoup de données structurées, ce filet de sécurité fait gagner un temps précieux.</p>
+        </div>
+      </div>
+
       <!-- Avantages -->
-      <h2 class="annex-section-title reveal">Pourquoi choisir FlyNow ?</h2>
+      <h2 class="annex-section-title reveal">Exigences transverses</h2>
       <div class="how-advantages-grid reveal">
         <div class="how-adv-card">
-          <i class="fas fa-tachometer-alt"></i>
-          <h4>Ultra-rapide</h4>
-          <p>Résultats en moins d'une seconde grâce à l'architecture edge Cloudflare.</p>
-        </div>
-        <div class="how-adv-card">
-          <i class="fas fa-tags"></i>
-          <h4>Prix transparents</h4>
-          <p>Aucun frais caché. Le prix affiché est le prix final.</p>
+          <i class="fas fa-universal-access"></i>
+          <h4>Accessibilité RGAA</h4>
+          <p>Balises sémantiques HTML5, labels associés, aria-hidden sur décoratifs, skip link, :focus-visible visible, prefers-contrast + prefers-reduced-motion.</p>
         </div>
         <div class="how-adv-card">
           <i class="fas fa-mobile-alt"></i>
-          <h4>100% responsive</h4>
-          <p>Réservez depuis votre téléphone, tablette ou ordinateur.</p>
+          <h4>Mobile-first</h4>
+          <p>Styles écrits pour mobile d'abord. Points de rupture 768/900px. Menu hamburger, grilles en colonne unique sur petit écran.</p>
         </div>
         <div class="how-adv-card">
           <i class="fas fa-user-shield"></i>
-          <h4>Données sécurisées</h4>
-          <p>Authentification JWT, mots de passe hachés PBKDF2-SHA256.</p>
+          <h4>Sécurité OWASP</h4>
+          <p>Requêtes paramétrées (injection), PBKDF2+JWT (auth), validation serveur systématique, message d'erreur générique (énumération de comptes), HTTPS.</p>
+        </div>
+        <div class="how-adv-card">
+          <i class="fas fa-balance-scale"></i>
+          <h4>RGPD</h4>
+          <p>Consentement explicite à l'inscription (refus bloquant), date de consentement en base, suppression définitive ON DELETE CASCADE, bandeau cookies.</p>
         </div>
       </div>
 
       <div class="annex-cta-block reveal">
         <button class="btn btn-primary btn-lg" data-section="search">
-          <i class="fas fa-plane-departure" aria-hidden="true"></i> Commencer ma recherche
+          <i class="fas fa-plane-departure" aria-hidden="true"></i> Essayer la recherche
         </button>
         <button class="btn btn-outline" data-section="faq">
           <i class="fas fa-question-circle" aria-hidden="true"></i> Voir la FAQ
@@ -1537,11 +1679,11 @@ app.get('*', (c) => {
 
         <div class="faq-item" data-cat="booking">
           <button class="faq-question" aria-expanded="false">
-            <span>Comment réserver un vol ?</span>
+            <span>Comment rechercher et réserver un vol ?</span>
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>Utilisez le formulaire de recherche en haut de la page d'accueil ou depuis l'onglet <strong>Rechercher</strong>. Entrez votre ville de départ, votre destination et la date souhaitée, puis cliquez sur <strong>Rechercher</strong>. Sélectionnez ensuite le vol qui vous convient et suivez les étapes de réservation.</p>
+            <p>Depuis la page d'accueil ou l'onglet <strong>Rechercher</strong>, renseignez votre ville de départ (ex : "Paris" ou "CDG"), votre destination, la date, la classe de cabine et le nombre de passagers. L'autocomplétion vous propose des villes au fil de la frappe. Cliquez sur <strong>Rechercher</strong>, filtrez ou triez les résultats, puis sélectionnez un vol pour lancer la réservation.</p>
           </div>
         </div>
 
@@ -1551,37 +1693,37 @@ app.get('*', (c) => {
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>Oui, un compte est nécessaire pour confirmer une réservation. Cela nous permet de vous retrouver vos billets et de gérer vos réservations depuis votre espace personnel. La création de compte est rapide et gratuite.</p>
+            <p>La recherche est accessible à tous, sans compte. En revanche, <strong>un compte est obligatoire pour confirmer une réservation</strong>. Cela permet de mémoriser vos billets, de consulter votre historique et d'annuler une réservation. Si vous n'êtes pas connecté et cliquez sur "Réserver", la fenêtre de connexion s'ouvre automatiquement.</p>
           </div>
         </div>
 
         <div class="faq-item" data-cat="payment">
           <button class="faq-question" aria-expanded="false">
-            <span>Quels modes de paiement sont acceptés ?</span>
+            <span>Le paiement est-il réel ?</span>
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>FlyNow est un projet pédagogique : aucun paiement réel n'est collecté. Les réservations sont simulées pour démontrer le parcours complet d'une application de réservation de vols.</p>
+            <p>Non. FlyNow est un <strong>projet pédagogique</strong> présenté pour l'obtention du Titre Professionnel DWWM (session 2026). Aucun paiement réel n'est encaissé. Le paiement en ligne (Stripe) est prévu dans les perspectives d'évolution mais n'est pas implémenté dans la version actuelle.</p>
           </div>
         </div>
 
         <div class="faq-item" data-cat="booking">
           <button class="faq-question" aria-expanded="false">
-            <span>Puis-je annuler ou modifier ma réservation ?</span>
+            <span>Puis-je annuler ma réservation ?</span>
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>Rendez-vous dans <strong>Mes réservations</strong> (menu ou profil). Vous pouvez y consulter le détail de chaque réservation. La gestion des modifications et annulations est disponible pour les réservations en statut <em>Confirmé</em>.</p>
+            <p>Oui, depuis <strong>Mes réservations</strong>. Le bouton Annuler est disponible pour les réservations au statut <em>Confirmé</em>. L'annulation marque la réservation comme "annulée" (les données sont conservées pour la traçabilité) et <em>restitue immédiatement</em> les sièges au vol, qui redeviennent disponibles pour d'autres clients.</p>
           </div>
         </div>
 
         <div class="faq-item" data-cat="flight">
           <button class="faq-question" aria-expanded="false">
-            <span>Que signifie l'estimation CO₂ affichée sur chaque vol ?</span>
+            <span>Comment fonctionne la disponibilité des sièges ?</span>
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>FlyNow calcule une estimation de l'empreinte carbone de votre trajet en kg de CO₂, basée sur la durée du vol (×800 km/h) et un facteur moyen d'émission de 0,255 kg/km. C'est une estimation indicative pour vous aider à choisir en conscience.</p>
+            <p>Le serveur ne renvoie que les vols ayant <strong>assez de sièges disponibles</strong> dans la classe demandée pour le nombre de passagers choisi. À la réservation, la disponibilité est vérifiée une dernière fois côté serveur (pas seulement côté client). Si les sièges ont été pris entre-temps, le serveur renvoie une erreur 409 indiquant le nombre exact de sièges restants.</p>
           </div>
         </div>
 
@@ -1591,19 +1733,29 @@ app.get('*', (c) => {
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p><strong>Économique</strong> : tarif de base, confort standard.<br>
-            <strong>Affaires</strong> : plus d'espace, services améliorés, prix ×1,8 environ.<br>
-            <strong>Première classe</strong> : expérience premium, services exclusifs, prix ×2,5 environ.</p>
+            <p><strong>Économique</strong> : tarif de base affiché.<br>
+            <strong>Affaires</strong> : le serveur multiplie le tarif de base par 1,8 environ (recalcul côté serveur — le prix client n'est jamais utilisé directement).<br>
+            <strong>Première classe</strong> : multiplicateur ×2,5 environ. Le prix total affiché est calculé par le back-end, jamais par le navigateur.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="booking">
+          <button class="faq-question" aria-expanded="false">
+            <span>Que signifie la référence de réservation "FN-2026-XXXXX" ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Chaque réservation reçoit une <strong>référence unique</strong> générée par le serveur au format <code>FN-2026-XXXXX</code> (FN = FlyNow, 2026 = année, XXXXX = chaîne aléatoire). La contrainte SQL UNIQUE garantit qu'aucune deux réservations ne peuvent partager la même référence.</p>
           </div>
         </div>
 
         <div class="faq-item" data-cat="account">
           <button class="faq-question" aria-expanded="false">
-            <span>Comment supprimer mon compte ?</span>
+            <span>Comment supprimer mon compte ? (RGPD)</span>
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>Connectez-vous, allez dans <strong>Mon profil</strong> et faites défiler jusqu'au bas de la page. Le bouton <em>Supprimer mon compte</em> efface définitivement toutes vos données (compte + réservations) conformément au RGPD.</p>
+            <p>Connectez-vous, allez dans <strong>Mon profil</strong> et cliquez sur <em>Supprimer mon compte</em>. La suppression est <strong>définitive et complète</strong> : votre compte ET toutes vos réservations associées sont effacés simultanément, grâce à la contrainte SQL <code>ON DELETE CASCADE</code>. C'est la mise en œuvre concrète du droit à l'effacement imposé par le RGPD.</p>
           </div>
         </div>
 
@@ -1613,7 +1765,34 @@ app.get('*', (c) => {
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>Oui. Les mots de passe sont hachés avec PBKDF2-SHA256 (100 000 itérations). Les sessions utilisent des tokens JWT signés. Les communications passent par HTTPS. Aucune donnée n'est partagée avec des tiers.</p>
+            <p>Oui, plusieurs mesures concrètes sont en place :</p>
+            <ul style="margin:0.5rem 0 0 1.2rem; line-height:1.8">
+              <li><strong>Mots de passe</strong> : jamais stockés en clair — hachés avec PBKDF2-SHA256 (100 000 itérations + sel aléatoire de 16 octets)</li>
+              <li><strong>Sessions</strong> : jetons JWT signés HMAC-SHA256, expiration 7 jours</li>
+              <li><strong>Injections SQL</strong> : toutes les requêtes sont paramétrées avec <code>.bind()</code></li>
+              <li><strong>Validation</strong> : toutes les données sont revalidées côté serveur (422 si invalide)</li>
+              <li><strong>Énumération</strong> : même message d'erreur si l'e-mail n'existe pas ou si le mot de passe est faux</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="account">
+          <button class="faq-question" aria-expanded="false">
+            <span>Quelles informations sont demandées à l'inscription ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Nom, adresse e-mail, mot de passe, et une <strong>case de consentement RGPD obligatoire</strong>. Le serveur refuse la création si la case n'est pas cochée. La date de consentement est enregistrée en base (colonne <code>gdpr_consent_at</code>). L'e-mail doit être unique — une tentative avec un e-mail déjà utilisé renvoie une erreur 409.</p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-cat="flight">
+          <button class="faq-question" aria-expanded="false">
+            <span>Les vols aller-retour avec correspondances sont-ils gérés ?</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Non, et c'est assumé. L'interface prévoit l'onglet "Aller-retour", mais le moteur traite des <strong>vols simples</strong>. Les vols aller-retour réels avec correspondances ne font pas partie du périmètre de cette version — ce choix délibéré a permis de livrer un périmètre complet et fonctionnel plutôt qu'un ensemble de fonctionnalités à moitié terminées.</p>
           </div>
         </div>
 
@@ -1623,17 +1802,17 @@ app.get('*', (c) => {
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>Non. FlyNow affiche toujours le prix total, taxes incluses. Le prix que vous voyez est le prix que vous payez (en conditions réelles). Aucun frais de service ni frais de réservation n'est ajouté.</p>
+            <p>Non. Le prix affiché est le prix total (dans un contexte de simulation). Aucun frais de service n'est ajouté. Le serveur calcule toujours le prix final : <code>prix_unitaire × nombre_de_sièges × multiplicateur_classe</code>.</p>
           </div>
         </div>
 
-        <div class="faq-item" data-cat="booking">
+        <div class="faq-item" data-cat="account">
           <button class="faq-question" aria-expanded="false">
-            <span>Combien de passagers puis-je réserver en une fois ?</span>
+            <span>Que contient la section "Mon profil" ?</span>
             <i class="fas fa-chevron-down faq-chevron"></i>
           </button>
           <div class="faq-answer">
-            <p>La version actuelle permet de réserver jusqu'à 9 passagers par vol. Pour les groupes de plus de 10 personnes, contactez notre support via la page Contact.</p>
+            <p>Depuis "Mon profil", vous pouvez consulter vos <strong>informations personnelles</strong> (nom, e-mail) et vos <strong>statistiques personnelles</strong> : nombre total de vols réservés et montant total dépensé. Vous pouvez également supprimer définitivement votre compte depuis cet espace.</p>
           </div>
         </div>
 
@@ -1664,9 +1843,9 @@ app.get('*', (c) => {
         </div>
         <h1 id="contact-title" class="annex-hero-title">
           <i class="fas fa-envelope-open-text" aria-hidden="true"></i>
-          Contactez-nous
+          Contact &amp; Retours
         </h1>
-        <p class="annex-hero-sub">Notre équipe vous répond sous 24h.</p>
+        <p class="annex-hero-sub">Un bug, une suggestion, une question sur le projet DWWM ? Écrivez-moi.</p>
       </div>
     </div>
 
@@ -1675,42 +1854,46 @@ app.get('*', (c) => {
 
         <!-- Infos contact -->
         <div class="contact-infos reveal">
-          <h2>On est là pour vous aider</h2>
-          <p class="contact-intro">Une question, une suggestion ou un problème technique ? Remplissez le formulaire et nous vous répondons rapidement.</p>
+          <h2>À propos du projet</h2>
+          <p class="contact-intro">FlyNow est un projet pédagogique DWWM développé par <strong>Adam Belhassan Coenne</strong>. Ce formulaire démontre la validation front-end, le compteur de caractères et le feedback utilisateur via un système de toasts. Aucun message n'est réellement envoyé (e-mails hors périmètre de la v1).</p>
 
           <div class="contact-info-list">
             <div class="contact-info-item">
-              <div class="contact-info-icon"><i class="fas fa-clock"></i></div>
+              <div class="contact-info-icon"><i class="fas fa-graduation-cap"></i></div>
               <div>
-                <strong>Temps de réponse</strong>
-                <span>Moins de 24h en jours ouvrés</span>
+                <strong>Formation</strong>
+                <span>DWWM — Educatel Skill and you, session 2026</span>
               </div>
             </div>
             <div class="contact-info-item">
-              <div class="contact-info-icon"><i class="fas fa-headset"></i></div>
+              <div class="contact-info-icon"><i class="fas fa-code"></i></div>
               <div>
-                <strong>Support disponible</strong>
-                <span>Lun–Ven, 9h–18h (CET)</span>
+                <strong>Stack</strong>
+                <span>Hono + TypeScript + Cloudflare D1 + JS vanilla</span>
               </div>
             </div>
             <div class="contact-info-item">
               <div class="contact-info-icon"><i class="fas fa-shield-alt"></i></div>
               <div>
-                <strong>Données protégées</strong>
-                <span>Votre message est traité conformément au RGPD</span>
+                <strong>Sécurité</strong>
+                <span>PBKDF2-SHA256, JWT HS256, requêtes paramétrées</span>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="contact-info-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <div>
+                <strong>Développé depuis</strong>
+                <span>Maroc — formation à distance</span>
               </div>
             </div>
           </div>
 
           <div class="contact-social">
-            <a href="#" class="contact-social-link" aria-label="GitHub">
+            <a href="https://github.com" class="contact-social-link" aria-label="GitHub du projet" target="_blank" rel="noopener noreferrer">
               <i class="fab fa-github"></i>
             </a>
             <a href="#" class="contact-social-link" aria-label="LinkedIn">
               <i class="fab fa-linkedin"></i>
-            </a>
-            <a href="#" class="contact-social-link" aria-label="Twitter">
-              <i class="fab fa-twitter"></i>
             </a>
           </div>
         </div>
@@ -1740,11 +1923,12 @@ app.get('*', (c) => {
                 <i class="fas fa-tag input-icon" aria-hidden="true"></i>
                 <select id="contact-subject" class="form-input form-select" required>
                   <option value="" disabled selected>Choisissez un sujet…</option>
-                  <option value="reservation">Problème de réservation</option>
-                  <option value="account">Problème de compte</option>
-                  <option value="payment">Question paiement</option>
+                  <option value="bug">Signaler un bug technique</option>
+                  <option value="reservation">Question sur la réservation</option>
+                  <option value="account">Question sur mon compte / RGPD</option>
+                  <option value="dwwm">Question sur le projet DWWM</option>
                   <option value="suggestion">Suggestion / Amélioration</option>
-                  <option value="bug">Signaler un bug</option>
+                  <option value="security">Signaler une faille de sécurité</option>
                   <option value="other">Autre</option>
                 </select>
               </div>

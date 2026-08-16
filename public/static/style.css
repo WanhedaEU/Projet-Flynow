@@ -3800,3 +3800,125 @@ main { flex: 1; }
   .annex-cta-block { flex-direction: column; align-items: stretch; }
   .annex-cta-block .btn { width: 100%; justify-content: center; }
 }
+
+/* =============================================================
+   NOUVEAUX BLOCS — Refonte basée sur le dossier DWWM d'Adam
+   ============================================================= */
+
+/* ── About : genèse du projet ─────────────────────────────── */
+.about-genesis-block { margin: 3rem 0; }
+.about-genesis-timeline { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.5rem; }
+.genesis-step { display: grid; grid-template-columns: 56px 1fr; gap: 1.5rem; align-items: flex-start; }
+.genesis-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1.25rem; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+}
+.genesis-content { background: var(--surface); border-radius: 14px; padding: 1.25rem 1.5rem; border: 1px solid var(--border); }
+.genesis-content h4 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: .5rem; }
+.genesis-content p { font-size: .9rem; color: var(--text-light); line-height: 1.7; margin: 0; }
+
+/* ── About : perspectives ─────────────────────────────────── */
+.about-perspectives-block {
+  display: grid; grid-template-columns: 56px 1fr; gap: 1.5rem;
+  align-items: flex-start; margin: 2rem 0;
+  background: linear-gradient(135deg,#0f172a,#1e3a5f);
+  border-radius: 18px; padding: 2rem; color: #fff;
+}
+.about-persp-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(255,255,255,.15); display: flex; align-items: center;
+  justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+}
+.about-persp-text h2 { color: #fff; font-size: 1.25rem; margin-bottom: .6rem; }
+.about-persp-text p { color: rgba(255,255,255,.85); font-size: .9rem; line-height: 1.7; margin-bottom: 1rem; }
+.about-persp-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+.persp-tag {
+  background: rgba(255,255,255,.12); color: rgba(255,255,255,.9);
+  border: 1px solid rgba(255,255,255,.2); border-radius: 20px;
+  padding: .35rem .85rem; font-size: .8rem; display: flex; align-items: center; gap: .4rem;
+}
+
+/* ── About : DWWM compétences ─────────────────────────────── */
+.about-dwwm-block { margin: 2.5rem 0; }
+.about-dwwm-block h2 { font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: .5rem; }
+.about-dwwm-block > p { color: var(--text-light); margin-bottom: 1.25rem; }
+.dwwm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.dwwm-card { border-radius: 14px; padding: 1.5rem; border: 1px solid var(--border); }
+.dwwm-frontend { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #93c5fd; }
+.dwwm-backend  { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #86efac; }
+.dwwm-card h4 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
+.dwwm-frontend h4 { color: #1d4ed8; }
+.dwwm-backend h4  { color: #059669; }
+.dwwm-card ul { margin: 0; padding-left: 1.2rem; }
+.dwwm-card li { font-size: .85rem; color: var(--text-light); line-height: 1.8; }
+
+/* ── How : architecture diagram ───────────────────────────── */
+.how-archi-intro { margin-bottom: 2.5rem; }
+.how-archi-intro h2 { font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: .6rem; }
+.how-archi-intro > p { color: var(--text-light); line-height: 1.7; margin-bottom: 1.5rem; }
+.archi-diagram {
+  display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.5rem;
+  overflow-x: auto;
+}
+.archi-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: .35rem; padding: 1rem 1.25rem;
+  border-radius: 14px; min-width: 160px; flex: 1;
+}
+.archi-client { background: linear-gradient(135deg,#eff6ff,#dbeafe); border: 1px solid #93c5fd; }
+.archi-server { background: linear-gradient(135deg,#fff7ed,#fed7aa); border: 1px solid #fdba74; }
+.archi-db     { background: linear-gradient(135deg,#f0fdf4,#dcfce7); border: 1px solid #86efac; }
+.archi-box i { font-size: 1.5rem; margin-bottom: .25rem; }
+.archi-client i { color: #1d4ed8; }
+.archi-server i { color: #d97706; }
+.archi-db i     { color: #059669; }
+.archi-box strong { font-size: .9rem; font-weight: 700; color: var(--text); }
+.archi-box span { font-size: .75rem; color: var(--text-light); }
+.archi-arrow { display: flex; flex-direction: column; align-items: center; gap: .3rem; flex-shrink: 0; padding: 0 .5rem; }
+.archi-arrow-line { width: 60px; height: 2px; background: var(--border); position: relative; }
+.archi-arrow-line::after { content: ''; position: absolute; right: -6px; top: -4px; border: 5px solid transparent; border-left-color: var(--border); }
+.archi-arrow-labels { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.archi-arrow-labels span { font-size: .7rem; color: var(--text-muted); white-space: nowrap; }
+
+/* ── How : choix techniques ───────────────────────────────── */
+.how-tech-choices { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.25rem; }
+.how-tech-choice { display: flex; gap: 1rem; align-items: flex-start; background: var(--surface); border-radius: 14px; padding: 1.25rem; border: 1px solid var(--border); }
+.how-tc-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem; flex-shrink: 0; }
+.how-tech-choice h4 { font-size: .9rem; font-weight: 700; color: var(--text); margin-bottom: .4rem; }
+.how-tech-choice p { font-size: .85rem; color: var(--text-light); line-height: 1.6; margin: 0; }
+
+/* ── Home : bandeau DWWM ──────────────────────────────────── */
+.dwwm-banner-section { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1d4ed8 100%); padding: 3rem 0; }
+.dwwm-banner { display: grid; grid-template-columns: 72px 1fr auto; gap: 2rem; align-items: center; }
+.dwwm-banner-icon { width: 72px; height: 72px; background: rgba(255,255,255,.12); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; flex-shrink: 0; }
+.dwwm-banner-text h2 { color: #fff; font-size: 1.3rem; margin-bottom: .4rem; }
+.dwwm-banner-text p { color: rgba(255,255,255,.8); font-size: .9rem; line-height: 1.6; margin: 0; }
+.dwwm-banner-actions { display: flex; flex-direction: column; gap: .6rem; flex-shrink: 0; }
+.dwwm-banner-actions .btn-primary { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.3); color: #fff; }
+.dwwm-banner-actions .btn-primary:hover { background: rgba(255,255,255,.3); }
+.dwwm-banner-actions .btn-outline { border-color: rgba(255,255,255,.4); color: rgba(255,255,255,.85); }
+.dwwm-banner-actions .btn-outline:hover { background: rgba(255,255,255,.1); }
+
+/* ── Responsive nouveaux blocs ────────────────────────────── */
+@media (max-width: 768px) {
+  .dwwm-grid { grid-template-columns: 1fr; }
+  .how-tech-choices { grid-template-columns: 1fr; }
+  .about-perspectives-block { grid-template-columns: 1fr; }
+  .dwwm-banner { grid-template-columns: 1fr; text-align: center; gap: 1.25rem; }
+  .dwwm-banner-icon { margin: 0 auto; }
+  .dwwm-banner-actions { flex-direction: row; justify-content: center; }
+  .archi-diagram { flex-direction: column; }
+  .archi-arrow { flex-direction: row; transform: rotate(90deg); margin: .5rem 0; }
+  .genesis-step { grid-template-columns: 44px 1fr; gap: 1rem; }
+  .genesis-icon { width: 44px; height: 44px; font-size: 1rem; }
+}
+
+@media (max-width: 480px) {
+  .dwwm-banner-actions { flex-direction: column; }
+  .dwwm-banner-actions .btn { width: 100%; }
+  .genesis-step { grid-template-columns: 1fr; }
+  .genesis-icon { display: none; }
+}
