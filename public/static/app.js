@@ -1561,7 +1561,7 @@ function renderFlights(flights) {
     <article class="flight-card${isBest ? ' flight-card--best' : ''}${!seatsOk ? ' flight-card--unavailable' : ''}"
              role="listitem"
              style="animation-delay:${idx * 55}ms;"
-             aria-label="Vol ${esc(f.flight_number)} de ${esc(f.origin_name)} vers ${esc(f.destination_name)}">
+             aria-label="Vol ${esc(f.flight_number)} de ${esc(f.origin)} vers ${esc(f.destination)}">
 
       <!-- Bandeau compagnie -->
       <div class="flight-airline">
@@ -1580,7 +1580,7 @@ function renderFlights(flights) {
         <div class="flight-route">
           <div class="flight-endpoint">
             <div class="flight-time">${formatTime(f.departure_at)}</div>
-            <div class="flight-city">${esc(f.origin_name)}</div>
+            <div class="flight-city">${esc(f.origin)}</div>
             <div class="flight-code">${esc(f.origin_code)}</div>
           </div>
 
@@ -1595,7 +1595,7 @@ function renderFlights(flights) {
 
           <div class="flight-endpoint">
             <div class="flight-time">${formatTime(f.arrival_at)}</div>
-            <div class="flight-city">${esc(f.destination_name)}</div>
+            <div class="flight-city">${esc(f.destination)}</div>
             <div class="flight-code">${esc(f.destination_code)}</div>
           </div>
         </div>
