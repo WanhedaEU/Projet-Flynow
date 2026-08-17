@@ -62,6 +62,13 @@
   --space-8:var(--sp-8);--space-10:var(--sp-10);--space-12:var(--sp-12);
   --space-16:var(--sp-16);
 
+  /* Alias courts pour la section SP (var(--primary) → var(--color-primary)) */
+  --primary:       #1d4ed8;
+  --primary-dark:  #1e40af;
+  --text:          #0f172a;
+  --border:        #e2e8f0;
+  --surface:       #ffffff;
+
   /* Rayons */
   --radius-sm:  6px;
   --radius-md:  12px;
