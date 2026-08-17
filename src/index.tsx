@@ -688,15 +688,9 @@ app.get('*', (c) => {
               <input type="hidden" id="passengers-sa" value="1" />
               <input type="hidden" id="cabin-class-sa" value="economy" />
 
-              <!-- Bouton search -->
-              <button type="submit" class="sp-search-btn" id="btn-search-sa" aria-label="Rechercher un vol">
-                <i class="fas fa-search"></i>
-                <span>Rechercher</span>
-              </button>
-
             </div>
 
-            <!-- Options sous le formulaire -->
+            <!-- Options + bouton sous le formulaire -->
             <div class="sp-options-row">
               <label class="sp-checkbox-wrap">
                 <input type="checkbox" id="flexible-search-sa" />
@@ -719,6 +713,11 @@ app.get('*', (c) => {
                 <i class="fas fa-star" style="color:#f59e0b;"></i>
                 <span id="sp-class-display-text">Économique</span>
               </div>
+              <!-- Bouton search — dans la barre d'options pour toujours rester visible -->
+              <button type="submit" class="sp-search-btn" id="btn-search-sa" aria-label="Rechercher un vol">
+                <i class="fas fa-search"></i>
+                <span>Rechercher</span>
+              </button>
             </div>
           </form>
         </div>

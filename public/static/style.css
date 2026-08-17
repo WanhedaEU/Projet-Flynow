@@ -2413,23 +2413,21 @@ main { flex: 1; }
   cursor: pointer;
   padding: .75rem 1.5rem;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: .3rem;
+  gap: .5rem;
   min-width: 90px;
   box-shadow: 0 4px 16px rgba(29,78,216,.4);
   transition: transform .2s, box-shadow .2s, filter .2s;
-  align-self: flex-end;
-  margin-bottom: .65rem;
 }
 .sp-search-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(29,78,216,.5);
   filter: brightness(1.08);
 }
-.sp-search-btn i { font-size: 1.1rem; }
-.sp-search-btn span { font-size: .78rem; opacity: .9; }
+.sp-search-btn i { font-size: 1rem; }
+.sp-search-btn span { font-size: .88rem; opacity: 1; }
 
 /* Options supplémentaires */
 .sp-options-row {
@@ -2440,6 +2438,18 @@ main { flex: 1; }
   border-top: 1px solid #f3f4f6;
   flex-wrap: wrap;
 }
+/* Le bouton recherche dans la barre d'options pousse automatiquement à droite */
+.sp-options-row .sp-search-btn {
+  margin-left: auto;
+  flex-direction: row;
+  gap: .5rem;
+  padding: .6rem 1.4rem;
+  border-radius: 12px;
+  min-width: unset;
+  align-self: center;
+  margin-bottom: 0;
+}
+.sp-options-row .sp-search-btn span { font-size: .88rem; opacity: 1; }
 .sp-checkbox-wrap {
   display: flex;
   align-items: center;
