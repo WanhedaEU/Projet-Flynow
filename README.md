@@ -4,11 +4,6 @@
 
 FlyNow est une application web full-stack de réservation de vols. Initialement projet front-end de stage, elle a été transformée en architecture full-stack complète pour l'examen de fin de formation.
 
-## URL de démonstration
-
-- **Application** : https://3000-izmddqafu7sk6tsxxch1s-b32ec7bb.sandbox.novita.ai
-- **Compte démo** : `demo@flynow.fr` / `Demo1234!`
-
 ## Architecture technique
 
 ### Front-end
